@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1020" />
+  <meta name="color-scheme" content="dark" />
+  <title>تحدّي العيلة | اللاعبين</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070B14;
+      --bg1:#0A1020;
+      --bg2:#0D1A36;
+
+      --txt:#F6FAFF;
+      --muted: rgba(246,250,255,.78);
+      --muted2: rgba(246,250,255,.62);
+
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.12);
+      --stroke: rgba(255,255,255,.14);
+
+      --accentA:#7C3AED;
+      --accentB:#22D3EE;
+      --accentC:#FBBF24;
+      --accentD:#FB7185;
+
+      --good:#22c55e;
+      --danger:#ef4444;
+
+      --shadow-1: 0 18px 60px rgba(0,0,0,.55);
+      --shadow-2: 0 12px 26px rgba(0,0,0,.35);
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html,body{ height:100%; }
+    body{
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.20), transparent 55%),
+        radial-gradient(800px 600px at 50% 90%, rgba(251,191,36,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      color: var(--txt);
+      overflow:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+    }
+
+    .app{
+      height: 100vh;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-left)) calc(16px + var(--safe-bot)) calc(12px + var(--safe-right));
+      display:flex;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    .shell{
+      width: min(440px, 100%);
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-2);
+    }
+
+    .brandMini{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mark{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.90));
+      display:grid;
+      place-items:center;
+      box-shadow: 0 14px 30px rgba(124,58,237,.18);
+      border: 1px solid rgba(255,255,255,.14);
+      flex: 0 0 auto;
+    }
+    .mark span{ font-size: 20px; }
+    .t{
+      min-width:0;
+      line-height: 1.15;
+    }
+    .t b{
+      display:block;
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .t small{
+      display:block;
+      font-size: 11px;
+      color: rgba(255,255,255,.74);
+      font-weight: 800;
+      margin-top: 2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .iconBtn{
+      width: 44px; height: 44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      position:relative;
+      overflow:hidden;
+      transition: transform .15s ease;
+      flex: 0 0 auto;
+    }
+    .iconBtn:active{ transform: scale(.97); }
+
+    /* Step pill */
+    .stepPill{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .stepPill .left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight: 900;
+      font-size: 13px;
+      color: rgba(255,255,255,.92);
+    }
+    .dots{
+      display:flex;
+      gap: 6px;
+      align-items:center;
+    }
+    .dot{
+      width: 10px; height:10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .dot.on{
+      background: linear-gradient(135deg, rgba(251,191,36,.95), rgba(251,113,133,.90));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    /* Main card */
+    .card{
+      position:relative;
+      overflow:hidden;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow-1);
+      backdrop-filter: blur(14px);
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+      min-height: 0;
+    }
+
+    .header{
+      text-align:center;
+      padding: 6px 6px 0;
+    }
+    .header h1{
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .header p{
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-weight: 700;
+    }
+
+    /* Input block */
+    .inputBlock{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+
+    .nameInput{
+      flex: 1;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--txt);
+      border-radius: 18px;
+      padding: 12px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      outline:none;
+    }
+    .nameInput::placeholder{ color: rgba(255,255,255,.55); font-weight:800; }
+
+    .addBtn{
+      border: 0;
+      cursor:pointer;
+      border-radius: 18px;
+      padding: 12px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, var(--accentC), var(--accentD));
+      box-shadow: 0 16px 26px rgba(251,191,36,.12), 0 8px 0 rgba(0,0,0,.22);
+      position:relative;
+      overflow:hidden;
+      user-select:none;
+      min-width: 110px;
+    }
+    .addBtn:active{
+      transform: translateY(3px);
+      box-shadow: 0 12px 22px rgba(251,191,36,.10), 0 4px 0 rgba(0,0,0,.22);
+    }
+
+    /* Avatar picker */
+    .avatarBar{
+      display:flex;
+      gap: 10px;
+      overflow:auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .avatarBar::-webkit-scrollbar{ width:0; height:0; }
+    .avatar{
+      flex: 0 0 auto;
+      width: 46px; height:46px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(0,0,0,.25);
+      transition: transform .15s ease, border-color .15s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .avatar span{ font-size: 22px; }
+    .avatar:active{ transform: scale(.97); }
+    .avatar.selected{
+      border-color: rgba(34,197,94,.55);
+      outline: 2px solid rgba(34,197,94,.25);
+    }
+
+    .quickAdd{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chip{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip:active{ transform: scale(.985); }
+
+    /* Players list */
+    .listHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 2px 4px 0;
+    }
+    .listHead b{
+      font-size: 14px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+    }
+    .listHead small{
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+    }
+
+    .playersList{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      overflow:auto;
+      padding-right: 2px;
+      padding-left: 2px;
+      min-height: 0;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+    .playersList::-webkit-scrollbar{ width:0; height:0; }
+
+    .playerCard{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .leftInfo{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pAvatar{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      display:grid;
+      place-items:center;
+      font-size: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      flex: 0 0 auto;
+      box-shadow: 0 10px 18px rgba(0,0,0,.25);
+    }
+    .pName{
+      font-weight: 900;
+      font-size: 15px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 210px;
+    }
+    .pTag{
+      display:block;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+      margin-top: 2px;
+    }
+
+    .actions{
+      display:flex;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .miniBtn{
+      width: 42px; height: 42px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      font-weight: 900;
+      box-shadow: 0 10px 18px rgba(0,0,0,.22);
+    }
+    .miniBtn:active{ transform: scale(.97); }
+    .miniBtn.danger{
+      border-color: rgba(239,68,68,.35);
+      background: rgba(239,68,68,.10);
+    }
+
+    /* Bottom buttons */
+    .bottomActions{
+      display:flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btnGhost{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .btnGhost:active{ transform: scale(.985); }
+
+    .primaryBtn{
+      width: 100%;
+      border: 0;
+      cursor:pointer;
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.88));
+      box-shadow: 0 18px 34px rgba(34,211,238,.12), 0 10px 0 rgba(0,0,0,.22);
+      position:relative;
+      overflow:hidden;
+      margin-top: 6px;
+    }
+    .primaryBtn:active{
+      transform: translateY(3px);
+      box-shadow: 0 14px 26px rgba(34,211,238,.10), 0 6px 0 rgba(0,0,0,.22);
+    }
+    .primaryBtn .sub{
+      display:block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      opacity: .88;
+      color: rgba(7,16,24,.82);
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-bot));
+      width: min(420px, calc(100% - 24px));
+      background: rgba(10, 16, 32, .92);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.55);
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+      opacity: 1;
+      pointer-events:auto;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast b{ font-size: 13px; font-weight: 900; }
+    .toast span{ font-size: 12px; font-weight: 800; color: rgba(255,255,255,.70); display:block; margin-top:2px; }
+    .toast button{
+      border:0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color:#fff;
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .toast button:active{ transform: scale(.98); }
+
+    /* ripple */
+    .ripple{
+      position:absolute;
+      border-radius:50%;
+      transform: scale(0);
+      animation: ripple .55s ease-out;
+      background: rgba(255,255,255,.55);
+      pointer-events:none;
+      opacity: .9;
+    }
+    @keyframes ripple{
+      to{ transform: scale(4); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="shell">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="brandMini">
+          <div class="mark"><span>👨‍👩‍👧‍👦</span></div>
+          <div class="t">
+            <b>اختاروا مين هيلعب</b>
+            <small>خطوة 1 من 3 — (لاعبين +)</small>
+          </div>
+        </div>
+
+        <button class="iconBtn" id="backBtn" aria-label="رجوع">↩️</button>
+      </header>
+
+      <!-- Steps -->
+      <div class="stepPill" aria-label="Steps">
+        <div class="left">✅ إضافة لاعبين</div>
+        <div class="dots">
+          <div class="dot on"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <section class="card">
+
+        <div class="header">
+          <h1>مين موجود النهارده؟ 😄</h1>
+          <p>اكتب اسم اللاعب واضغط “إضافة”… أو اختار اسم جاهز بضغطة.</p>
+        </div>
+
+        <div class="inputBlock">
+          <div class="row">
+            <input id="nameInput" class="nameInput" type="text" inputmode="text" autocomplete="off"
+                   placeholder="مثال: ماما / بابا / يوسف" maxlength="14" />
+            <button class="addBtn" id="addBtn">➕ إضافة</button>
+          </div>
+
+          <div>
+            <div style="font-weight:900;font-size:13px;color:rgba(255,255,255,.88);margin-bottom:8px;">
+              اختار شكل (أفاتار) 👇
+            </div>
+            <div class="avatarBar" id="avatarBar" aria-label="Avatar Picker"></div>
+          </div>
+
+          <div>
+            <div style="font-weight:900;font-size:13px;color:rgba(255,255,255,.88);margin-bottom:8px;">
+              إضافة سريعة 👇
+            </div>
+            <div class="quickAdd" id="quickAdd"></div>
+          </div>
+        </div>
+
+        <div class="listHead">
+          <div>
+            <b>اللاعبين</b>
+            <small id="countLabel">0 لاعبين</small>
+          </div>
+          <small style="color:rgba(255,255,255,.70);font-weight:900;">اضغط ✏️ للتعديل</small>
+        </div>
+
+        <div class="playersList" id="playersList" aria-label="Players List"></div>
+
+        <div class="bottomActions">
+          <button class="btnGhost" id="shuffleBtn">🔀 ترتيب عشوائي</button>
+          <button class="btnGhost" id="clearBtn">🧹 مسح الكل</button>
+        </div>
+
+        <button class="primaryBtn" id="nextBtn">
+          ▶️ يلا نبدأ
+          <span class="sub">هتختاروا نوع الجولة في الخطوة الجاية</span>
+        </button>
+      </section>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div>
+      <b id="toastTitle">رسالة</b>
+      <span id="toastText">تفاصيل</span>
+    </div>
+    <button id="toastBtn">تمام</button>
+  </div>
+
+  <!-- Optional audio -->
+  <audio id="sfxClick" preload="auto">
+    <source src="assets/sounds/click.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /* =========================
+       Storage Keys
+    ========================== */
+    const SETTINGS_KEY = "familyGameSettings_v1";
+    const PLAYERS_KEY  = "familyPlayers";
+    const SCORES_KEY   = "familyScores";
+    const TURN_KEY     = "familyTurn";
+
+    /* =========================
+       Helpers
+    ========================== */
+    const $ = (s) => document.querySelector(s);
+    const uid = () => "p_" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+    function safeJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+
+    function saveJSON(key, val){
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    /* =========================
+       Settings (sound/vibrate)
+    ========================== */
+    const settings = safeJSON(SETTINGS_KEY, { sound:true, vibrate:true });
+    function playClick(){
+      if(!settings.sound) return;
+      const a = $("#sfxClick");
+      if(!a) return;
+      try { a.currentTime = 0; a.play(); } catch(e){}
+    }
+    function vibrate(ms=18){
+      if(!settings.vibrate) return;
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    /* =========================
+       UI: Toast
+    ========================== */
+    let toastTimer = null;
+    function toast(title, text){
+      const el = $("#toast");
+      $("#toastTitle").textContent = title;
+      $("#toastText").textContent  = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> el.classList.remove("show"), 2400);
+    }
+    $("#toastBtn").addEventListener("click", ()=> $("#toast").classList.remove("show"));
+
+    /* =========================
+       Avatars + Colors
+    ========================== */
+    const avatars = ["🦁","🐯","🐼","🐶","🐱","🦊","🐰","🐵","🐸","🐙","🐳","🦄","🐝","🦋","🦖","🤖","👑","⭐","⚡","🍕","🍦","🎮","🎲","🎯"];
+    const colors  = [
+      "linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(251,191,36,.95), rgba(251,113,133,.88))",
+      "linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,211,238,.80))",
+      "linear-gradient(135deg, rgba(59,130,246,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(236,72,153,.92), rgba(251,191,36,.80))",
+      "linear-gradient(135deg, rgba(168,85,247,.92), rgba(251,113,133,.82))"
+    ];
+    let selectedAvatar = avatars[0];
+
+    function renderAvatarBar(){
+      const bar = $("#avatarBar");
+      bar.innerHTML = "";
+      avatars.forEach((a, idx) => {
+        const btn = document.createElement("div");
+        btn.className = "avatar" + (a === selectedAvatar ? " selected" : "");
+        btn.innerHTML = `<span>${a}</span>`;
+        btn.addEventListener("click", () => {
+          playClick(); vibrate(10);
+          selectedAvatar = a;
+          renderAvatarBar();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    /* =========================
+       Quick Add chips (Kids-friendly)
+    ========================== */
+    const quickNames = ["بابا","ماما","جدو","تيتا","أخويا","أختي","يوسف","سارة","عمر","ملك","آدم","نور"];
+    function renderQuickAdd(){
+      const wrap = $("#quickAdd");
+      wrap.innerHTML = "";
+      quickNames.forEach(name => {
+        const c = document.createElement("div");
+        c.className = "chip";
+        c.textContent = "➕ " + name;
+        c.addEventListener("click", ()=> {
+          $("#nameInput").value = name;
+          $("#nameInput").focus();
+          addPlayer();
+        });
+        wrap.appendChild(c);
+      });
+    }
+
+    /* =========================
+       Players state
+    ========================== */
+    let players = safeJSON(PLAYERS_KEY, []);
+    // player model: { id, name, avatar, colorIndex }
+
+    function normalizeName(s){
+      return (s || "").trim().replace(/\s+/g, " ");
+    }
+
+    function existsName(name){
+      const n = name.toLowerCase();
+      return players.some(p => p.name.toLowerCase() === n);
+    }
+
+    function autoColorIndex(){
+      return players.length % colors.length;
+    }
+
+    function savePlayers(){
+      saveJSON(PLAYERS_KEY, players);
+    }
+
+    function resetScores(){
+      localStorage.removeItem(SCORES_KEY);
+      localStorage.removeItem(TURN_KEY);
+    }
+
+    /* =========================
+       Render players list
+    ========================== */
+    function renderPlayers(){
+      const list = $("#playersList");
+      list.innerHTML = "";
+
+      $("#countLabel").textContent = `${players.length} لاعبين`;
+
+      if(players.length === 0){
+        const empty = document.createElement("div");
+        empty.style.padding = "14px";
+        empty.style.borderRadius = "18px";
+        empty.style.background = "rgba(255,255,255,.05)";
+        empty.style.border = "1px solid rgba(255,255,255,.10)";
+        empty.style.textAlign = "center";
+        empty.style.color = "rgba(255,255,255,.78)";
+        empty.style.fontWeight = "900";
+        empty.style.lineHeight = "1.8";
+        empty.innerHTML = "لسه مفيش حد اتضاف…<br>اختار اسم واضغط إضافة 😄";
+        list.appendChild(empty);
+        return;
+      }
+
+      players.forEach((p, index) => {
+        const card = document.createElement("div");
+        card.className = "playerCard";
+
+        const left = document.createElement("div");
+        left.className = "leftInfo";
+
+        const av = document.createElement("div");
+        av.className = "pAvatar";
+        av.style.background = colors[p.colorIndex ?? 0];
+        av.textContent = p.avatar || "🙂";
+
+        const info = document.createElement("div");
+        info.style.minWidth = "0";
+        info.innerHTML = `
+          <div class="pName">${escapeHTML(p.name)}</div>
+          <span class="pTag">الدور رقم ${index + 1}</span>
+        `;
+
+        left.appendChild(av);
+        left.appendChild(info);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "miniBtn";
+        editBtn.textContent = "✏️";
+        editBtn.title = "تعديل";
+
+        editBtn.addEventListener("click", () => {
+          playClick(); vibrate(12);
+          const newName = normalizeName(prompt("اكتب الاسم الجديد:", p.name) || "");
+          if(!newName){
+            toast("تمام", "مغيّرنّاش حاجة.");
+            return;
+          }
+          if(newName.length < 2){
+            toast("اسم قصير", "خليه حرفين أو أكتر.");
+            return;
+          }
+          if(existsName(newName) && newName.toLowerCase() !== p.name.toLowerCase()){
+            toast("الاسم موجود", "اكتب اسم مختلف.");
+            return;
+          }
+          p.name = newName;
+          savePlayers();
+          renderPlayers();
+          toast("✅ اتعدل", "تمام يا كبير!");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "miniBtn danger";
+        delBtn.textContent = "🗑️";
+        delBtn.title = "حذف";
+
+        delBtn.addEventListener("click", () => {
+          playClick(); vibrate(14);
+          const ok = confirm(`هتمسح "${p.name}" من اللعبة. متأكد؟`);
+          if(!ok) return;
+          players = players.filter(x => x.id !== p.id);
+          savePlayers();
+          resetScores();
+          renderPlayers();
+          toast("🧹 اتحذف", "مفيش مشكلة… نكمّل!");
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(left);
+        card.appendChild(actions);
+
+        list.appendChild(card);
+      });
+    }
+
+    function escapeHTML(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+      }[m]));
+    }
+
+    /* =========================
+       Add player
+    ========================== */
+    function addPlayer(){
+      const input = $("#nameInput");
+      let name = normalizeName(input.value);
+
+      if(!name){
+        toast("اكتب اسم", "مثال: ماما / بابا / يوسف");
+        vibrate(20);
+        return;
+      }
+      if(name.length < 2){
+        toast("اسم قصير", "خليه حرفين أو أكتر.");
+        vibrate(20);
+        return;
+      }
+      if(existsName(name)){
+        toast("الاسم موجود", "اكتب اسم مختلف.");
+        vibrate(20);
+        return;
+      }
+
+      const p = {
+        id: uid(),
+        name,
+        avatar: selectedAvatar,
+        colorIndex: autoColorIndex()
+      };
+
+      players.push(p);
+      savePlayers();
+      resetScores(); // لو غيرنا لاعبين نبدأ نقاط من جديد
+      renderPlayers();
+
+      playClick(); vibrate(16);
+      toast("✅ اتضاف", `أهلًا يا ${name}!`);
+
+      input.value = "";
+      input.focus();
+    }
+
+    /* =========================
+       Shuffle / Clear
+    ========================== */
+    function shufflePlayers(){
+      if(players.length < 2){
+        toast("مش لازم", "ضيف لاعب تاني الأول.");
+        return;
+      }
+      // Fisher–Yates
+      for(let i = players.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [players[i], players[j]] = [players[j], players[i]];
+      }
+      savePlayers();
+      renderPlayers();
+      playClick(); vibrate(20);
+      toast("🔀 اتبدّل", "الأدوار بقت عشوائي… تشويق!");
+    }
+
+    function clearAll(){
+      if(players.length === 0){
+        toast("مفيش حاجة", "القائمة فاضية أصلًا.");
+        return;
+      }
+      const ok = confirm("هتمسح كل اللاعبين. متأكد؟");
+      if(!ok) return;
+      players = [];
+      savePlayers();
+      resetScores();
+      renderPlayers();
+      playClick(); vibrate(25);
+      toast("🧹 تم", "اتمسح الكل.");
+    }
+
+    /* =========================
+       Next
+    ========================== */
+    function goNext(){
+      if(players.length < 2){
+        toast("لازم لاعبين", "ضيف 2 لاعبين على الأقل.");
+        vibrate(25);
+        return;
+      }
+      // تجهيز نقاط مبدئية
+      const scores = {};
+      players.forEach(p => scores[p.id] = 0);
+      saveJSON(SCORES_KEY, scores);
+      localStorage.setItem(TURN_KEY, "0");
+
+      playClick(); vibrate(20);
+      // الصفحة اللي بعدها هنعملها: mode.html
+      window.location.href = "mode.html";
+    }
+
+    /* =========================
+       Events
+    ========================== */
+    $("#addBtn").addEventListener("click", addPlayer);
+    $("#nameInput").addEventListener("keydown", (e)=> {
+      if(e.key === "Enter") addPlayer();
+    });
+
+    $("#shuffleBtn").addEventListener("click", shufflePlayers);
+    $("#clearBtn").addEventListener("click", clearAll);
+    $("#nextBtn").addEventListener("click", goNext);
+
+    $("#backBtn").addEventListener("click", ()=> {
+      playClick(); vibrate(10);
+      window.location.href = "index.html";
+    });
+
+    /* =========================
+       Init
+    ========================== */
+    renderAvatarBar();
+    renderQuickAdd();
+    renderPlayers();
+
+    // لو فيه لاعبين محفوظين، خليه لطيف مع العيلة
+    if(players.length > 0){
+      toast("👋 أهلًا", "لقيت لاعبين محفوظين… تقدر تكمل أو تضيف.");
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/players.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(console.error);
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1020" />
+  <meta name="color-scheme" content="dark" />
+  <title>تحدّي العيلة</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070B14; --bg1:#0A1020; --bg2:#0D1A36;
+      --txt:#F6FAFF; --muted: rgba(246,250,255,.78); --muted2: rgba(246,250,255,.62);
+      --card: rgba(255,255,255,.08); --stroke: rgba(255,255,255,.14);
+      --accentA:#7C3AED; --accentB:#22D3EE; --accentC:#FBBF24; --accentD:#FB7185;
+      --good:#22c55e; --danger:#ef4444;
+      --r-xl: 28px; --r-lg: 22px; --r-md: 16px;
+      --sh1: 0 18px 60px rgba(0,0,0,.55);
+      --sh2: 0 14px 30px rgba(0,0,0,.35);
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html,body{ height:100%; }
+    body{
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.20), transparent 55%),
+        radial-gradient(800px 600px at 50% 90%, rgba(251,191,36,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      color: var(--txt);
+      overflow:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior:auto !important; }
+    }
+
+    /* Mobile guard */
+    .desktopGuard{
+      position: fixed; inset: 0;
+      display:none; place-items:center;
+      background: rgba(0,0,0,.78);
+      z-index: 9999; padding: 18px; text-align:center;
+    }
+    .desktopGuard .box{
+      width:min(520px, 100%);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--sh1);
+      backdrop-filter: blur(12px);
+    }
+    .desktopGuard h2{ font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+    .desktopGuard p{ color: var(--muted); line-height:1.8; font-size: 14px; }
+    .desktopGuard .hint{
+      margin-top: 12px;
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.88);
+      font-weight: 800; font-size: 13px;
+    }
+
+    /* BG FX */
+    .bgFX{ position:absolute; inset:-60px; pointer-events:none; opacity: .95; }
+    .grain{
+      position:absolute; inset:0; pointer-events:none;
+      opacity:.18; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      background-size: 280px 280px;
+    }
+    .orb{
+      position:absolute;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      filter: blur(18px);
+      opacity: .35;
+      animation: float 7.5s ease-in-out infinite;
+      transform: translate3d(0,0,0);
+    }
+    .orb.one{ left: -40px; top: 60px; background: radial-gradient(circle at 30% 30%, rgba(124,58,237,.9), transparent 65%); }
+    .orb.two{ right:-70px; top: 120px; background: radial-gradient(circle at 30% 30%, rgba(34,211,238,.9), transparent 65%); animation-delay: -2s; }
+    .orb.three{ left: 30%; bottom: -90px; background: radial-gradient(circle at 30% 30%, rgba(251,191,36,.9), transparent 65%); animation-delay: -4s; }
+    @keyframes float{ 0%,100%{ transform: translateY(0) scale(1); } 50%{ transform: translateY(-18px) scale(1.04); } }
+
+    /* Layout */
+    .app{
+      height: 100vh;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-left)) calc(14px + var(--safe-bot)) calc(14px + var(--safe-right));
+      display:flex; align-items:center; justify-content:center; position:relative;
+    }
+    .shell{ width: min(440px, 100%); display:flex; flex-direction:column; gap: 14px; }
+
+    /* Topbar */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap: 12px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--sh2);
+    }
+    .brandMini{ display:flex; align-items:center; gap: 10px; }
+    .mark{
+      width: 40px; height: 40px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.90));
+      display:grid; place-items:center;
+      box-shadow: 0 14px 30px rgba(124,58,237,.18);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .mark span{ font-size: 20px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
+    .brandMini .t{ line-height: 1.05; }
+    .brandMini .t b{ display:block; font-size: 14px; font-weight: 900; letter-spacing: .2px; }
+    .brandMini .t small{ display:block; font-size: 11px; color: rgba(255,255,255,.74); font-weight: 800; margin-top: 2px; }
+
+    .iconBtn{
+      width: 44px; height: 44px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color: #fff; cursor:pointer;
+      display:grid; place-items:center;
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transition: transform .15s ease;
+    }
+    .iconBtn:active{ transform: scale(.97); }
+
+    /* Card */
+    .card{
+      position:relative; overflow:hidden;
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--sh1);
+      backdrop-filter: blur(14px);
+      padding: 18px 16px;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(700px 260px at 20% 0%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(700px 280px at 90% 25%, rgba(34,211,238,.18), transparent 58%),
+        radial-gradient(900px 340px at 50% 110%, rgba(251,191,36,.16), transparent 62%);
+      pointer-events:none;
+    }
+    .hero{ position:relative; text-align:center; padding: 10px 6px 4px; }
+    .title{ font-weight: 900; font-size: 36px; line-height: 1.15; margin-bottom: 10px; letter-spacing: .2px; }
+    .subtitle{ color: var(--muted); font-size: 14px; line-height: 1.85; margin: 0 auto 14px; max-width: 330px; font-weight: 700; }
+
+    .chips{ display:flex; flex-wrap:wrap; gap: 10px; justify-content:center; margin: 14px 0 12px; }
+    .chip{
+      display:inline-flex; gap: 8px; align-items:center;
+      padding: 8px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      font-size: 12px; font-weight: 900;
+      color: rgba(255,255,255,.92);
+    }
+
+    .cta{ display:flex; flex-direction:column; gap: 12px; margin-top: 14px; position:relative; }
+    .btn{
+      width: 100%;
+      border: 0; cursor:pointer;
+      border-radius: 22px;
+      padding: 16px 14px;
+      font-size: 19px; font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, var(--accentC), var(--accentD));
+      box-shadow: 0 18px 34px rgba(251,191,36,.12), 0 10px 0 rgba(0,0,0,.22);
+      position:relative; overflow:hidden;
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+      user-select:none;
+    }
+    .btn:active{
+      transform: translateY(3px);
+      box-shadow: 0 14px 28px rgba(251,191,36,.10), 0 6px 0 rgba(0,0,0,.22);
+      filter: brightness(.98);
+    }
+    .btn .sub{
+      display:block; margin-top: 4px;
+      font-size: 12px; font-weight: 900;
+      opacity: .86; color: rgba(7,16,24,.85);
+    }
+
+    .btnGhostRow{ display:flex; gap: 12px; }
+    .btnGhost{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+      transition: transform .15s ease;
+      position:relative; overflow:hidden;
+    }
+    .btnGhost:active{ transform: scale(.985); }
+
+    .ripple{
+      position:absolute;
+      border-radius:50%;
+      transform: scale(0);
+      animation: ripple .55s ease-out;
+      background: rgba(255,255,255,.55);
+      pointer-events:none;
+      opacity: .9;
+    }
+    @keyframes ripple{ to{ transform: scale(4); opacity: 0; } }
+
+    .info{
+      display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    .mini{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 10px 10px;
+      text-align:center;
+    }
+    .mini b{ display:block; font-size: 14px; font-weight: 900; }
+    .mini small{ display:block; margin-top: 4px; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.74); }
+
+    .footer{ text-align:center; color: rgba(255,255,255,.64); font-size: 12px; font-weight: 800; margin-top: 2px; }
+
+    /* Bottom Sheet Base */
+    .sheetOverlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      z-index: 200;
+      padding: 14px;
+      align-items:flex-end;
+      justify-content:center;
+    }
+    .sheetOverlay.show{ display:flex; }
+    .sheet{
+      width: min(440px, 100%);
+      border-radius: 26px;
+      background: rgba(11, 18, 36, .92);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 40px 90px rgba(0,0,0,.60);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+      transform: translateY(12px);
+      animation: sheetIn .18s ease forwards;
+    }
+    @keyframes sheetIn{ to{ transform: translateY(0); } }
+    .sheetHead{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sheetHead h3{ font-size: 15px; font-weight: 900; color: rgba(255,255,255,.92); }
+    .close{
+      width: 42px; height: 42px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:#fff; cursor:pointer;
+    }
+    .sheetBody{ padding: 12px; display:flex; flex-direction:column; gap: 10px; }
+
+    .row{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px; padding: 10px 4px;
+    }
+    .row .label{ display:flex; flex-direction:column; gap: 3px; }
+    .row .label b{ font-size: 14px; font-weight: 900; color: rgba(255,255,255,.92); }
+    .row .label small{ font-size: 11px; font-weight: 800; color: rgba(255,255,255,.64); }
+
+    .toggle{
+      width: 56px; height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.12);
+      position:relative;
+      cursor:pointer;
+      flex: 0 0 auto;
+    }
+    .toggle i{
+      position:absolute; top: 50%;
+      transform: translateY(-50%);
+      right: 4px;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 14px 24px rgba(0,0,0,.28);
+      transition: .18s ease;
+    }
+    .toggle.on{
+      background: rgba(34,197,94,.22);
+      border-color: rgba(34,197,94,.35);
+    }
+    .toggle.on i{ right: 24px; background: #22c55e; }
+
+    .sheetActions{
+      padding: 12px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display:flex; gap: 10px;
+    }
+    .saveBtn{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border:0;
+      background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.88));
+      color:#071018;
+      font-weight: 900;
+      cursor:pointer;
+      box-shadow: 0 16px 30px rgba(34,211,238,.10);
+    }
+    .dangerBtn{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(239,68,68,.32);
+      background: rgba(239,68,68,.10);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+    }
+
+    /* Mode buttons */
+    .modeBtn{
+      width:100%;
+      text-align:right;
+      padding: 14px 12px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .fadeInUp{ animation: fadeInUp .55s ease both; }
+    @keyframes fadeInUp{ from{ opacity:0; transform: translateY(12px);} to{ opacity:1; transform: translateY(0);} }
+    .shake{ animation: shake .28s ease; }
+    @keyframes shake{ 0%{ transform: translateX(0);} 25%{ transform: translateX(-4px);} 50%{ transform: translateX(4px);} 75%{ transform: translateX(-3px);} 100%{ transform: translateX(0);} }
+    ::-webkit-scrollbar{ width:0; height:0; }
+  </style>
+</head>
+
+<body>
+  <!-- Desktop guard -->
+  <div class="desktopGuard" id="desktopGuard" aria-hidden="true">
+    <div class="box">
+      <h2>📱 اللعبة موبايل بس</h2>
+      <p>
+        افتح الصفحة دي من موبايل أندرويد عشان التجربة تبقى مظبوطة.
+        <br>لو بتجرب من الكمبيوتر: فعل وضع الموبايل (Device Toolbar).
+      </p>
+      <div class="hint">Chrome → Inspect → Toggle device toolbar</div>
+    </div>
+  </div>
+
+  <!-- Background FX -->
+  <div class="bgFX" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+    <div class="grain"></div>
+  </div>
+
+  <main class="app">
+    <section class="shell fadeInUp" aria-label="Home Screen">
+
+      <header class="topbar">
+        <div class="brandMini">
+          <div class="mark"><span>🏠</span></div>
+          <div class="t">
+            <b>تحدّي العيلة</b>
+            <small>نسخة موبايل — مصري 100%</small>
+          </div>
+        </div>
+
+        <button class="iconBtn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+      </header>
+
+      <section class="card" aria-label="Main Card">
+        <div class="hero">
+          <div class="title">🎮 تحدّي العيلة</div>
+          <p class="subtitle">
+            جولات سريعة فيها ضحك وتفكير وتحديات…<br>
+           العب يلا👨‍👩‍👧‍👦
+          </p>
+
+          <div class="chips">
+            <span class="chip">⚡ سريع</span>
+            <span class="chip">😂 مرح</span>
+            <span class="chip">🧠 تفكير</span>
+            <span class="chip">📱 لعب</span>
+          </div>
+
+          <div class="cta">
+            <button class="btn" id="startBtn">
+              🚀 ابدأ اللعب
+              <span class="sub">اختار نوع اللعبة في الخطوة الجاية</span>
+            </button>
+
+            <div class="btnGhostRow">
+              <button class="btnGhost" id="continueBtn" style="display:none;">⏩ كمّل آخر لعبة</button>
+              <button class="btnGhost" id="howBtn">❓ طريقة اللعب</button>
+            </div>
+
+            <div class="info">
+              <div class="mini">
+                <b id="playersCount">0</b>
+                <small>لاعبين آخر مرة</small>
+              </div>
+              <div class="mini">
+                <b id="streakDays">0</b>
+                <small>سلسلة أيام</small>
+              </div>
+              <div class="mini">
+                <b id="bestScore">0</b>
+                <small>أعلى مجموع</small>
+              </div>
+            </div>
+
+            <div class="footer">نصيحة: فعّل الصوت عشان الإحساس يبقى أجمد 🔊</div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <!-- Settings Sheet -->
+  <div class="sheetOverlay" id="sheetOverlay" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h3>⚙️ إعدادات</h3>
+        <button class="close" id="sheetClose" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="sheetBody">
+        <div class="row">
+          <div class="label"><b>🔊 الصوت</b><small>كليك وتشجيع خفيف</small></div>
+          <div class="toggle on" id="tgSound" role="switch" aria-checked="true"><i></i></div>
+        </div>
+
+        <div class="row">
+          <div class="label"><b>📳 اهتزاز</b><small>لو الموبايل بيدعم</small></div>
+          <div class="toggle on" id="tgVibrate" role="switch" aria-checked="true"><i></i></div>
+        </div>
+
+        <div class="row">
+          <div class="label"><b>🎬 حركة أقل</b><small>لو الحركة بتضايقك</small></div>
+          <div class="toggle" id="tgReduceMotion" role="switch" aria-checked="false"><i></i></div>
+        </div>
+
+        <div class="row">
+          <div class="label"><b>🌙 تباين أعلى</b><small>وضوح أكتر</small></div>
+          <div class="toggle" id="tgContrast" role="switch" aria-checked="false"><i></i></div>
+        </div>
+      </div>
+
+      <div class="sheetActions">
+        <button class="saveBtn" id="saveSettings">💾 حفظ</button>
+        <button class="dangerBtn" id="wipeBtn">🧹 تصفير بيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mode Select Sheet -->
+  <div class="sheetOverlay" id="modeOverlay" role="dialog" aria-modal="true" aria-label="اختيار نوع اللعبة">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h3>🎮 اختار نوع اللعبة</h3>
+        <button class="close" id="modeClose" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="sheetBody">
+        <!-- عدّل أسماء الملفات لو مختلفة عندك -->
+        <button class="btnGhost modeBtn" data-go="./players.html">
+          👨‍👩‍👧‍👦 تحدّي العيلة (التحديات)<br>
+          <span style="color:rgba(255,255,255,.70);font-weight:900;font-size:12px;">إضافة أسماء + جولات وتحديات</span>
+        </button>
+<button class="btnGhost modeBtn" data-go="./imposter_setup.html">
+          🥤 بكاسة (الخربشة السرّية)<br>
+          <span style="color:rgba(255,255,255,.70);font-weight:900;font-size:12px;">خربشة سرّية + أسئلة + كشف + تخمين</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional audio -->
+  <audio id="sfxClick" preload="auto">
+    <source src="assets/sounds/click.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /* =======================
+       Helpers
+    ======================== */
+    const $ = (s) => document.querySelector(s);
+
+    function ripple(e, btn){
+      const rect = btn.getBoundingClientRect();
+      const r = document.createElement("span");
+      r.className = "ripple";
+      const size = Math.max(rect.width, rect.height);
+      r.style.width = r.style.height = size + "px";
+      const x = (e.clientX - rect.left) - size/2;
+      const y = (e.clientY - rect.top) - size/2;
+      r.style.left = x + "px";
+      r.style.top = y + "px";
+      btn.appendChild(r);
+      setTimeout(()=> r.remove(), 650);
+    }
+
+    /* =======================
+       Elements
+    ======================== */
+    const startBtn = $("#startBtn");
+    const continueBtn = $("#continueBtn");
+    const howBtn = $("#howBtn");
+
+    const settingsBtn = $("#settingsBtn");
+    const sheetOverlay = $("#sheetOverlay");
+    const sheetClose = $("#sheetClose");
+
+    const modeOverlay = $("#modeOverlay");
+    const modeClose = $("#modeClose");
+
+    const tgSound = $("#tgSound");
+    const tgVibrate = $("#tgVibrate");
+    const tgReduceMotion = $("#tgReduceMotion");
+    const tgContrast = $("#tgContrast");
+
+    const saveSettingsBtn = $("#saveSettings");
+    const wipeBtn = $("#wipeBtn");
+
+    const playersCountEl = $("#playersCount");
+    const streakDaysEl = $("#streakDays");
+    const bestScoreEl = $("#bestScore");
+
+    const desktopGuard = $("#desktopGuard");
+
+    /* =======================
+       Keys (shared)
+    ======================== */
+    const SETTINGS_KEY = "familyGameSettings_v1";
+    const STATS_KEY    = "familyGameStats_v1";
+    const PLAYERS_KEY  = "familyPlayers";
+    const SCORES_KEY   = "familyScores";
+
+    const state = {
+      sound: true,
+      vibrate: true,
+      reduceMotion: false,
+      highContrast: false,
+    };
+
+    const stats = {
+      lastPlayedISO: null,
+      streakDays: 0,
+      bestTotal: 0
+    };
+
+    /* =======================
+       Mobile guard
+    ======================== */
+    function showDesktopGuardIfNeeded(){
+      const tooWide = window.innerWidth > 600;
+      const noTouch = (navigator.maxTouchPoints || 0) === 0;
+      if (tooWide && noTouch){
+        desktopGuard.style.display = "grid";
+        desktopGuard.setAttribute("aria-hidden","false");
+      } else {
+        desktopGuard.style.display = "none";
+        desktopGuard.setAttribute("aria-hidden","true");
+      }
+    }
+
+    /* =======================
+       Settings
+    ======================== */
+    function loadSettings(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        if(typeof saved.sound === "boolean") state.sound = saved.sound;
+        if(typeof saved.vibrate === "boolean") state.vibrate = saved.vibrate;
+        if(typeof saved.reduceMotion === "boolean") state.reduceMotion = saved.reduceMotion;
+        if(typeof saved.highContrast === "boolean") state.highContrast = saved.highContrast;
+      }catch(e){}
+    }
+    function saveSettings(){
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state));
+    }
+    function setToggle(el, on){ el.classList.toggle("on", !!on); el.setAttribute("aria-checked", String(!!on)); }
+    function syncToggles(){
+      setToggle(tgSound, state.sound);
+      setToggle(tgVibrate, state.vibrate);
+      setToggle(tgReduceMotion, state.reduceMotion);
+      setToggle(tgContrast, state.highContrast);
+    }
+
+    /* =======================
+       Effects
+    ======================== */
+    function playClick(){
+      if(!state.sound) return;
+      const a = $("#sfxClick");
+      if(!a) return;
+      try{ a.currentTime = 0; a.play(); }catch(e){}
+    }
+    function vibrate(ms=20){
+      if(!state.vibrate) return;
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
+    function applyReduceMotion(){
+      document.querySelectorAll(".orb").forEach(o=>{
+        o.style.animation = state.reduceMotion ? "none" : "";
+      });
+    }
+    function applyHighContrast(){
+      if(state.highContrast){
+        document.documentElement.style.setProperty("--muted", "rgba(246,250,255,.92)");
+        document.documentElement.style.setProperty("--muted2", "rgba(246,250,255,.80)");
+        document.documentElement.style.setProperty("--stroke", "rgba(255,255,255,.22)");
+      } else {
+        document.documentElement.style.setProperty("--muted", "rgba(246,250,255,.78)");
+        document.documentElement.style.setProperty("--muted2", "rgba(246,250,255,.62)");
+        document.documentElement.style.setProperty("--stroke", "rgba(255,255,255,.14)");
+      }
+    }
+
+    /* =======================
+       Stats
+    ======================== */
+    function loadStats(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+        if(typeof saved.lastPlayedISO === "string") stats.lastPlayedISO = saved.lastPlayedISO;
+        if(typeof saved.streakDays === "number") stats.streakDays = saved.streakDays;
+        if(typeof saved.bestTotal === "number") stats.bestTotal = saved.bestTotal;
+      }catch(e){}
+    }
+    function saveStats(){ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }
+    function todayISO(){
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function updateStreakOnOpen(){
+      const t = todayISO();
+      if(!stats.lastPlayedISO){
+        stats.lastPlayedISO = t;
+        stats.streakDays = 1;
+        saveStats();
+        return;
+      }
+      const prev = new Date(stats.lastPlayedISO + "T00:00:00");
+      const now  = new Date(t + "T00:00:00");
+      const diff = Math.round((now - prev) / (1000*60*60*24));
+      if(diff === 1){
+        stats.streakDays = Math.min(stats.streakDays + 1, 999);
+        stats.lastPlayedISO = t;
+        saveStats();
+      } else if(diff > 1){
+        stats.streakDays = 1;
+        stats.lastPlayedISO = t;
+        saveStats();
+      }
+    }
+
+    function updateQuickInfo(){
+      let playersCount = 0;
+      try{
+        const players = JSON.parse(localStorage.getItem(PLAYERS_KEY) || "[]");
+        playersCount = Array.isArray(players) ? players.length : 0;
+      }catch(e){ playersCount = 0; }
+
+      playersCountEl.textContent = String(playersCount || 0);
+      streakDaysEl.textContent   = String(stats.streakDays || 0);
+      bestScoreEl.textContent    = String(stats.bestTotal || 0);
+
+      const hasScores = !!localStorage.getItem(SCORES_KEY);
+      continueBtn.style.display = (playersCount > 0 && hasScores) ? "block" : "none";
+    }
+
+    /* =======================
+       Sheets
+    ======================== */
+    function openSheet(){ sheetOverlay.classList.add("show"); }
+    function closeSheet(){ sheetOverlay.classList.remove("show"); }
+    function openMode(){ modeOverlay.classList.add("show"); }
+    function closeMode(){ modeOverlay.classList.remove("show"); }
+
+    /* =======================
+       Wipe
+    ======================== */
+    function wipeGameData(){
+      localStorage.removeItem(PLAYERS_KEY);
+      localStorage.removeItem(SCORES_KEY);
+      localStorage.removeItem("familyTurn");
+      localStorage.removeItem("familyGameRound");
+      vibrate(30);
+      alert("🧹 تمام! مسحنا بيانات اللعبة (الأسماء والنقاط).");
+      updateQuickInfo();
+    }
+
+    function showHow(){
+      alert(
+        "📌 طريقة اللعب:\n\n" +
+        "1) دوس ابدأ اللعب.\n" +
+        "2) اختار نوع اللعبة.\n" +
+        "3) ضيفوا أسماء العيلة.\n" +
+        "4) العبوا وامسكوا اللي بيعمل نفسه فاهم 😄\n\n" +
+        "جاهزين؟ 🥳"
+      );
+    }
+
+    /* =======================
+       Continue (اختياري)
+       - هنفتح نفس اختيار النوع برضو
+    ======================== */
+    function continueFlow(){
+      localStorage.setItem("familyEntryMode", "continue");
+      openMode();
+    }
+async function safeNavigate(go){
+  const clean = String(go || "").replace(/^\.?\//, ""); // يشيل ./ لو موجودة
+
+  const here = new URL(location.href);
+  const baseDir = here.pathname.replace(/[^\/]*$/, ""); // فولدر الصفحة الحالية
+
+  // 3 احتمالات شائعة لروت Live Server
+  const c1 = here.origin + baseDir + clean;                    // نفس فولدر index
+  const c2 = here.origin + "/" + clean;                        // روت السيرفر
+  const c3 = here.origin + "/family-challenge-game/" + clean;  // لو الروت برا الفولدر
+
+  const test = async (url) => {
+    try{
+      const r = await fetch(url, { cache: "no-store" });
+      return r.ok;
+    }catch(e){
+      return false;
+    }
+  };
+
+  // جرّب واحد واحد لحد ما يلاقي الملف
+  if(await test(c1)) return location.href = c1;
+  if(await test(c2)) return location.href = c2;
+  if(await test(c3)) return location.href = c3;
+
+  // لو كلهم فشلوا اطبع في الكونسول عشان نعرف المشكلة
+  console.warn("❌ مش لاقي الصفحة. جرّبت:", c1, c2, c3);
+  alert("مش لاقي صفحة اللعبة (404). بص في Console وشوف الروابط اللي اتجربت.");
+}
+    /* =======================
+       Events
+    ======================== */
+    startBtn.addEventListener("click", (e)=>{
+      ripple(e, startBtn);
+      playClick(); vibrate(22);
+      startBtn.classList.add("shake");
+      setTimeout(()=> startBtn.classList.remove("shake"), 280);
+      localStorage.setItem("familyEntryMode", "new");
+      setTimeout(()=> openMode(), 160);
+    });
+
+    continueBtn.addEventListener("click", (e)=>{
+      ripple(e, continueBtn);
+      playClick(); vibrate(18);
+      continueFlow();
+    });
+
+    howBtn.addEventListener("click", ()=>{
+      playClick(); vibrate(12);
+      showHow();
+    });
+
+    settingsBtn.addEventListener("click", ()=>{
+      playClick(); vibrate(10);
+      openSheet();
+    });
+
+    sheetClose.addEventListener("click", ()=>{ playClick(); vibrate(10); closeSheet(); });
+    sheetOverlay.addEventListener("click", (e)=>{ if(e.target === sheetOverlay) closeSheet(); });
+
+    modeClose.addEventListener("click", ()=>{ playClick(); vibrate(8); closeMode(); });
+    modeOverlay.addEventListener("click", (e)=>{ if(e.target === modeOverlay) closeMode(); });
+
+    // Mode buttons navigation
+    document.addEventListener("click", (e)=>{
+      const btn = e.target.closest(".modeBtn");
+      if(!btn) return;
+      playClick(); vibrate(14);
+      const go = btn.getAttribute("data-go");
+      closeMode();
+      setTimeout(()=> location.href = go, 180);
+    });
+
+    tgSound.addEventListener("click", ()=>{ state.sound = !state.sound; syncToggles(); if(state.sound) playClick(); vibrate(10); });
+    tgVibrate.addEventListener("click", ()=>{ state.vibrate = !state.vibrate; syncToggles(); if(state.vibrate) vibrate(14); });
+    tgReduceMotion.addEventListener("click", ()=>{ state.reduceMotion = !state.reduceMotion; syncToggles(); applyReduceMotion(); vibrate(10); });
+    tgContrast.addEventListener("click", ()=>{ state.highContrast = !state.highContrast; syncToggles(); applyHighContrast(); vibrate(10); });
+
+    saveSettingsBtn.addEventListener("click", ()=>{
+      saveSettings();
+      playClick(); vibrate(22);
+      closeSheet();
+    });
+
+    wipeBtn.addEventListener("click", ()=>{
+      playClick(); vibrate(15);
+      const ok = confirm("هتمسح أسماء العيلة والنقاط المحفوظة. متأكد؟");
+      if(ok) wipeGameData();
+    });
+
+    /* =======================
+       Init
+    ======================== */
+    function init(){
+      showDesktopGuardIfNeeded();
+      window.addEventListener("resize", showDesktopGuardIfNeeded);
+
+      loadSettings();
+      loadStats();
+      updateStreakOnOpen();
+
+      syncToggles();
+      applyReduceMotion();
+      applyHighContrast();
+      updateQuickInfo();
+    }
+    init();
+  </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(console.error);
+    });
+  }
+</script>
+</body>
+</html>

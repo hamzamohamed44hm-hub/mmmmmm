@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1020" />
+  <meta name="color-scheme" content="dark" />
+  <title>تحدّي العيلة | اختيار الجولة</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070B14; --bg2:#0D1A36; --txt:#F6FAFF;
+      --muted: rgba(246,250,255,.78);
+      --card: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.14);
+      --shadow-1: 0 18px 60px rgba(0,0,0,.55);
+      --shadow-2: 0 12px 26px rgba(0,0,0,.35);
+      --r-xl: 28px; --r-lg: 22px; --r-md: 16px;
+
+      --a1:#7C3AED; --a2:#22D3EE; --a3:#FBBF24; --a4:#FB7185; --good:#22c55e;
+      --safe-top: env(safe-area-inset-top); --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left); --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html,body{ height:100%; }
+    body{
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.20), transparent 55%),
+        radial-gradient(800px 600px at 50% 90%, rgba(251,191,36,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      color: var(--txt);
+      overflow:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app{
+      height: 100vh;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-left)) calc(16px + var(--safe-bot)) calc(12px + var(--safe-right));
+      display:flex;
+      justify-content:center;
+    }
+    .shell{ width:min(440px,100%); display:flex; flex-direction:column; gap: 12px; }
+
+    /* Topbar */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 18px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px); box-shadow: var(--shadow-2);
+    }
+    .brandMini{ display:flex; align-items:center; gap: 10px; min-width:0; }
+    .mark{
+      width: 40px; height: 40px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.90));
+      display:grid; place-items:center; border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 30px rgba(124,58,237,.18);
+      flex:0 0 auto;
+    }
+    .mark span{ font-size: 20px; }
+    .t{ min-width:0; line-height:1.15; }
+    .t b{ display:block; font-size: 14px; font-weight: 900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .t small{ display:block; font-size: 11px; color: rgba(255,255,255,.74); font-weight: 800; margin-top:2px; }
+
+    .iconBtn{
+      width: 44px; height: 44px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07); color:#fff; cursor:pointer;
+      display:grid; place-items:center; box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transition: transform .15s ease;
+      flex:0 0 auto;
+    }
+    .iconBtn:active{ transform: scale(.97); }
+
+    /* Steps */
+    .stepPill{
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 18px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10);
+    }
+    .stepPill .left{ display:flex; align-items:center; gap:10px; font-weight: 900; font-size: 13px; }
+    .dots{ display:flex; gap:6px; }
+    .dot{ width:10px; height:10px; border-radius:999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.12); }
+    .dot.on{ background: linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,211,238,.82)); border-color: rgba(255,255,255,.22); }
+
+    /* Main card */
+    .card{
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow-1);
+      backdrop-filter: blur(14px);
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+      min-height:0;
+    }
+    .header{ text-align:center; padding: 6px 6px 0; }
+    .header h1{ font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+    .header p{ font-size: 13px; color: var(--muted); line-height: 1.75; font-weight: 700; }
+
+    /* big mode cards */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height:0;
+    }
+    .mode{
+      border-radius: 22px;
+      padding: 14px 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      transition: transform .15s ease, border-color .15s ease;
+      user-select:none;
+      min-height: 132px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .mode:active{ transform: scale(.985); }
+    .mode.selected{ border-color: rgba(34,197,94,.55); outline: 2px solid rgba(34,197,94,.20); }
+
+    .mode .icon{
+      width: 52px; height:52px; border-radius: 18px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 12px 20px rgba(0,0,0,.22);
+      font-size: 26px;
+    }
+    .mode b{ font-size: 15px; font-weight: 900; }
+    .mode small{ display:block; font-size: 12px; font-weight: 800; color: rgba(255,255,255,.70); line-height: 1.6; }
+
+    .bg1{ background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.80)); }
+    .bg2{ background: linear-gradient(135deg, rgba(251,191,36,.92), rgba(251,113,133,.82)); }
+    .bg3{ background: linear-gradient(135deg, rgba(34,197,94,.90), rgba(34,211,238,.78)); }
+    .bg4{ background: linear-gradient(135deg, rgba(59,130,246,.90), rgba(124,58,237,.78)); }
+
+    /* action buttons */
+    .actions{
+      display:flex; gap: 10px;
+    }
+    .btnGhost{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .btnGhost:active{ transform: scale(.985); }
+
+    .primaryBtn{
+      width: 100%;
+      border: 0;
+      cursor:pointer;
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.88));
+      box-shadow: 0 18px 34px rgba(34,211,238,.12), 0 10px 0 rgba(0,0,0,.22);
+      position:relative;
+      overflow:hidden;
+      margin-top: 2px;
+    }
+    .primaryBtn:active{ transform: translateY(3px); box-shadow: 0 14px 26px rgba(34,211,238,.10), 0 6px 0 rgba(0,0,0,.22); }
+    .primaryBtn .sub{ display:block; margin-top: 4px; font-size: 12px; font-weight: 900; opacity: .88; color: rgba(7,16,24,.82); }
+
+    /* toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-bot));
+      width: min(420px, calc(100% - 24px));
+      background: rgba(10, 16, 32, .92);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.55);
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+      opacity: 1;
+      pointer-events:auto;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast b{ font-size: 13px; font-weight: 900; }
+    .toast span{ font-size: 12px; font-weight: 800; color: rgba(255,255,255,.70); display:block; margin-top:2px; }
+    .toast button{
+      border:0; border-radius: 14px; padding: 10px 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color:#fff; font-weight: 900; cursor:pointer;
+    }
+
+    /* small footer note */
+    .note{
+      text-align:center;
+      font-size: 12px;
+      color: rgba(255,255,255,.64);
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="shell">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="brandMini">
+          <div class="mark"><span>🎯</span></div>
+          <div class="t">
+            <b>اختاروا نوع الجولة</b>
+            <small>خطوة 2 من 3 — (اختيار اللعب)</small>
+          </div>
+        </div>
+        <button class="iconBtn" id="backBtn" aria-label="رجوع">↩️</button>
+      </header>
+
+      <!-- Steps -->
+      <div class="stepPill">
+        <div class="left">🎮 نوع الجولة</div>
+        <div class="dots">
+          <div class="dot on"></div>
+          <div class="dot on"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <section class="card">
+        <div class="header">
+          <h1>هتلعبوا إيه دلوقتي؟ 😄</h1>
+          <p>اختار كارت… أو دوس 🎲 “اختارلي” عشان التشويق يزيد.</p>
+        </div>
+
+        <div class="grid" id="grid">
+          <div class="mode" data-mode="think">
+            <div class="icon bg1">🧠</div>
+            <div>
+              <b>فكّر بسرعة</b>
+              <small>أسئلة ذكية وسريعة… مين أذكى واحد؟</small>
+            </div>
+          </div>
+
+          <div class="mode" data-mode="laugh">
+            <div class="icon bg2">😂</div>
+            <div>
+              <b>نضحك شوية</b>
+              <small>مواقف مضحكة وتصويت… ضحك مضمون!</small>
+            </div>
+          </div>
+
+          <div class="mode" data-mode="act">
+            <div class="icon bg3">🎭</div>
+            <div>
+              <b>مثّل وخمّن</b>
+              <small>تمثيل بسيط… والباقي يخمّن بسرعة.</small>
+            </div>
+          </div>
+
+          <div class="mode" data-mode="family">
+            <div class="icon bg4">👨‍👩‍👧‍👦</div>
+            <div>
+              <b>تحدّي العيلة</b>
+              <small>تعاون + تحديات واقعية… للعيلة كلها.</small>
+            </div>
+          </div>
+        </div>
+            <!-- لعبة بكاسّة -->
+        <button class="modeCard" data-go="imposter_setup.html">
+          <div class="modeIcon">🥤</div>
+            <div class="modeInfo">
+              <b>بكاسّة</b>
+           <small>خربشة سرّية + أسئلة + كشف + تخمين</small>
+        </div>
+        </button>
+
+
+        <div class="actions">
+          <button class="btnGhost" id="randomBtn">🎲 اختارلي</button>
+          <button class="btnGhost" id="dailyBtn">⭐ تحدي اليوم</button>
+        </div>
+
+        <button class="primaryBtn" id="startRoundBtn">
+          ▶️ ابدأ الجولة
+          <span class="sub">هتدخلوا على التحدي الأول فورًا</span>
+        </button>
+
+        <div class="note" id="note">
+          لو الأطفال صغيرين: اختاروا “نضحك شوية” أو “تحدي العيلة” 😉
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div>
+      <b id="toastTitle">رسالة</b>
+      <span id="toastText">تفاصيل</span>
+    </div>
+    <button id="toastBtn">تمام</button>
+  </div>
+
+  <!-- Optional audio -->
+  <audio id="sfxClick" preload="auto">
+    <source src="assets/sounds/click.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /* =========================
+       Keys
+    ========================== */
+    const SETTINGS_KEY = "familyGameSettings_v1";
+    const PLAYERS_KEY  = "familyPlayers";
+    const MODE_KEY     = "familyMode";
+    const ROUND_KEY    = "familyGameRound";
+
+    /* =========================
+       Helpers
+    ========================== */
+    const $ = (s) => document.querySelector(s);
+    function safeJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+    function saveJSON(key, val){
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    /* =========================
+       Settings
+    ========================== */
+    const settings = safeJSON(SETTINGS_KEY, { sound:true, vibrate:true });
+    function playClick(){
+      if(!settings.sound) return;
+      const a = $("#sfxClick"); if(!a) return;
+      try { a.currentTime = 0; a.play(); } catch(e){}
+    }
+    function vibrate(ms=16){
+      if(!settings.vibrate) return;
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    /* =========================
+       Toast
+    ========================== */
+    let toastTimer = null;
+    function toast(title, text){
+      const el = $("#toast");
+      $("#toastTitle").textContent = title;
+      $("#toastText").textContent  = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> el.classList.remove("show"), 2300);
+    }
+    $("#toastBtn").addEventListener("click", ()=> $("#toast").classList.remove("show"));
+
+    /* =========================
+       Guard: players exist
+    ========================== */
+    const players = safeJSON(PLAYERS_KEY, []);
+    if(!Array.isArray(players) || players.length < 2){
+      toast("لازم لاعبين", "ارجع واضيف 2 لاعبين على الأقل.");
+      setTimeout(()=> window.location.href = "players.html", 700);
+    }
+
+    /* =========================
+       Modes
+    ========================== */
+    const MODE_INFO = {
+      think:  { title:"فكّر بسرعة", emoji:"🧠" },
+      laugh:  { title:"نضحك شوية", emoji:"😂" },
+      act:    { title:"مثّل وخمّن", emoji:"🎭" },
+      family: { title:"تحدّي العيلة", emoji:"👨‍👩‍👧‍👦" },
+      imposter: { title:"بكاسه", emoji:"👨‍👩" },
+    };
+
+    let selectedMode = safeJSON(MODE_KEY, { mode: "laugh" }).mode || "laugh";
+
+    function renderSelected(){
+      document.querySelectorAll(".mode").forEach(el=>{
+        el.classList.toggle("selected", el.dataset.mode === selectedMode);
+      });
+    }
+
+    function setMode(m){
+      selectedMode = m;
+      saveJSON(MODE_KEY, { mode: selectedMode });
+      renderSelected();
+      playClick(); vibrate(14);
+      toast("✅ اتحدد", `هتلعبوا: ${MODE_INFO[m].emoji} ${MODE_INFO[m].title}`);
+    }
+
+    document.querySelectorAll(".mode").forEach(card=>{
+      card.addEventListener("click", ()=> setMode(card.dataset.mode));
+    });
+
+    function pickRandomMode(){
+      const arr = ["think","laugh","act","family"];
+      const m = arr[Math.floor(Math.random() * arr.length)];
+      setMode(m);
+      toast("🎲 عشوائي!", "ده هيزوّد التشويق 😄");
+    }
+
+    function dailyMode(){
+      // تحدي اليوم: ثابت لليوم (حسب التاريخ)
+      const d = new Date();
+      const seed = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+      const arr = ["think","laugh","act","family"];
+      const m = arr[seed % arr.length];
+      setMode(m);
+      toast("⭐ تحدي اليوم", "كل يوم مود مختلف!");
+    }
+
+    $("#randomBtn").addEventListener("click", () => { pickRandomMode(); });
+    $("#dailyBtn").addEventListener("click", () => { dailyMode(); });
+
+    /* =========================
+       Start Round
+    ========================== */
+    function startRound(){
+      // round settings (هنستخدمها في game.html)
+      const round = {
+        mode: selectedMode,
+        startedAt: Date.now(),
+        roundNo: (safeJSON(ROUND_KEY, {n:0}).n || 0) + 1
+      };
+      saveJSON(ROUND_KEY, { n: round.roundNo });
+      saveJSON("familyRoundState", round);
+
+      playClick(); vibrate(20);
+      window.location.href = "game.html";
+    }
+
+    $("#startRoundBtn").addEventListener("click", startRound);
+
+    /* =========================
+       Back
+    ========================== */
+    $("#backBtn").addEventListener("click", ()=> {
+      playClick(); vibrate(10);
+      window.location.href = "players.html";
+    });
+
+    // init
+    renderSelected();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mode.js"></script>
+</body>
+</html>

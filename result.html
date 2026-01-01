@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1020" />
+  <meta name="color-scheme" content="dark" />
+  <title>تحدّي العيلة | النتائج</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070B14; --bg2:#0D1A36; --txt:#F6FAFF;
+      --muted: rgba(246,250,255,.78);
+      --muted2: rgba(246,250,255,.62);
+      --card: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.14);
+      --shadow-1: 0 18px 60px rgba(0,0,0,.55);
+      --shadow-2: 0 12px 26px rgba(0,0,0,.35);
+      --r-xl: 28px; --r-lg: 22px; --r-md: 16px;
+
+      --a1:#7C3AED; --a2:#22D3EE; --a3:#FBBF24; --a4:#FB7185;
+      --good:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html,body{ height:100%; }
+    body{
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.20), transparent 55%),
+        radial-gradient(800px 600px at 50% 90%, rgba(251,191,36,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      color: var(--txt);
+      overflow:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+    }
+
+    .app{
+      height: 100vh;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-left)) calc(16px + var(--safe-bot)) calc(12px + var(--safe-right));
+      display:flex;
+      justify-content:center;
+      position:relative;
+    }
+    .shell{
+      width:min(440px,100%);
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+      position:relative;
+      z-index: 2;
+    }
+
+    /* Confetti canvas */
+    canvas#confetti{
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events:none;
+      z-index: 1;
+    }
+
+    /* Topbar */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-2);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; min-width:0;
+    }
+    .mark{
+      width: 40px; height:40px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(251,191,36,.95), rgba(251,113,133,.88));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 30px rgba(251,191,36,.14);
+      flex:0 0 auto;
+    }
+    .mark span{ font-size: 20px; }
+    .t{ min-width:0; line-height:1.15; }
+    .t b{
+      display:block; font-size: 14px; font-weight: 900;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .t small{
+      display:block; font-size: 11px;
+      color: rgba(255,255,255,.74);
+      font-weight: 800; margin-top: 2px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .iconBtn{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color:#fff;
+      cursor:pointer;
+      display:grid; place-items:center;
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transition: transform .15s ease;
+      user-select:none;
+    }
+    .iconBtn:active{ transform: scale(.97); }
+
+    /* Hero card */
+    .card{
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow-1);
+      backdrop-filter: blur(14px);
+      padding: 14px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      min-height:0;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(700px 260px at 15% 0%, rgba(124,58,237,.18), transparent 55%),
+        radial-gradient(700px 280px at 90% 25%, rgba(34,211,238,.14), transparent 58%),
+        radial-gradient(900px 340px at 50% 110%, rgba(251,191,36,.16), transparent 62%);
+      pointer-events:none;
+    }
+    .card > *{ position:relative; }
+
+    .hero{
+      text-align:center;
+      padding: 6px 6px 0;
+    }
+    .hero h1{
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .hero p{
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* Podium */
+    .podium{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      align-items:end;
+      margin-top: 6px;
+    }
+    .pod{
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+      padding: 10px 10px;
+      position:relative;
+      overflow:hidden;
+      text-align:center;
+    }
+    .pod .rank{
+      font-weight: 900;
+      font-size: 12px;
+      color: rgba(255,255,255,.88);
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 8px;
+    }
+    .pod .av{
+      width: 54px; height:54px;
+      border-radius: 18px;
+      display:grid; place-items:center;
+      margin: 0 auto 8px;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 22px rgba(0,0,0,.25);
+      font-size: 26px;
+    }
+    .pod b{
+      display:block;
+      font-weight: 900;
+      font-size: 14px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 120px;
+      margin: 0 auto;
+    }
+    .pod small{
+      display:block;
+      margin-top: 6px;
+      font-weight: 900;
+      color: rgba(255,255,255,.74);
+      font-size: 12px;
+    }
+    .pod .pts{
+      margin-top: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .pod.first{ min-height: 180px; outline: 2px solid rgba(34,197,94,.20); border-color: rgba(34,197,94,.40); }
+    .pod.second{ min-height: 160px; }
+    .pod.third{ min-height: 150px; }
+
+    /* Titles / Awards */
+    .awards{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .award{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+    }
+    .award .left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width:0;
+    }
+    .badge{
+      width: 46px; height:46px;
+      border-radius: 18px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 12px 20px rgba(0,0,0,.22);
+      font-size: 22px;
+      flex:0 0 auto;
+    }
+    .award b{
+      font-weight: 900;
+      font-size: 14px;
+      display:block;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 210px;
+    }
+    .award small{
+      display:block;
+      margin-top: 2px;
+      font-weight: 900;
+      font-size: 12px;
+      color: rgba(255,255,255,.72);
+    }
+    .award .right{
+      flex:0 0 auto;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.92);
+    }
+
+    /* Full list */
+    .listHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-top: 2px;
+      padding: 2px 4px 0;
+    }
+    .listHead b{
+      font-size: 14px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+    }
+    .listHead small{
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+    }
+
+    .list{
+      overflow:auto;
+      min-height:0;
+      flex:1;
+      padding-right: 2px;
+      padding-left: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .list::-webkit-scrollbar{ width:0; height:0; }
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      margin-top: 10px;
+    }
+    .row .l{
+      display:flex; align-items:center; gap: 10px; min-width:0;
+    }
+    .row .av{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 10px 18px rgba(0,0,0,.22);
+      font-size: 22px;
+      flex:0 0 auto;
+    }
+    .row b{
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 220px;
+    }
+    .row .pts{
+      font-weight: 900;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      flex:0 0 auto;
+    }
+
+    /* Actions */
+    .actions{
+      display:flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btnGhost{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btnGhost:active{ transform: scale(.985); }
+
+    .primaryBtn{
+      width: 100%;
+      border: 0;
+      cursor:pointer;
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.88));
+      box-shadow: 0 18px 34px rgba(34,211,238,.12), 0 10px 0 rgba(0,0,0,.22);
+      position:relative;
+      overflow:hidden;
+      user-select:none;
+      margin-top: 2px;
+    }
+    .primaryBtn:active{
+      transform: translateY(3px);
+      box-shadow: 0 14px 26px rgba(34,211,238,.10), 0 6px 0 rgba(0,0,0,.22);
+    }
+    .primaryBtn .sub{
+      display:block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      opacity: .88;
+      color: rgba(7,16,24,.82);
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-bot));
+      width: min(420px, calc(100% - 24px));
+      background: rgba(10, 16, 32, .92);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.55);
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 50;
+    }
+    .toast.show{
+      opacity: 1;
+      pointer-events:auto;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast b{ font-size: 13px; font-weight: 900; }
+    .toast span{ font-size: 12px; font-weight: 800; color: rgba(255,255,255,.70); display:block; margin-top:2px; }
+    .toast button{
+      border:0; border-radius: 14px; padding: 10px 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color:#fff; font-weight: 900; cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="app">
+    <section class="shell">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark"><span>🏁</span></div>
+          <div class="t">
+            <b>نتايج الجولة</b>
+            <small id="subTitle">ترتيب + ألقاب</small>
+          </div>
+        </div>
+
+        <button class="iconBtn" id="homeBtn" aria-label="الرئيسية">🏠</button>
+      </header>
+
+      <!-- MAIN -->
+      <section class="card">
+
+        <div class="hero">
+          <h1 id="heroTitle">🎉 برافو يا عيلة!</h1>
+          <p id="heroText">دي نتيجة الجولة… جاهزين لجولة جديدة؟</p>
+        </div>
+
+        <!-- Podium -->
+        <div class="podium" id="podium"></div>
+
+        <!-- Awards -->
+        <div class="awards" id="awards"></div>
+
+        <!-- Full list -->
+        <div class="listHead">
+          <b>الترتيب الكامل</b>
+          <small id="bestLabel">أفضل مجموع: 0</small>
+        </div>
+        <div class="list" id="list"></div>
+
+        <!-- Buttons -->
+        <div class="actions">
+          <button class="btnGhost" id="changeModeBtn">🎯 تغيير الجولة</button>
+          <button class="btnGhost" id="playersBtn">👨‍👩‍👧‍👦 اللاعبين</button>
+        </div>
+
+        <button class="primaryBtn" id="playAgainBtn">
+          🔁 العبوا تاني
+          <span class="sub">جولة جديدة بنفس اللاعبين</span>
+        </button>
+
+      </section>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div>
+      <b id="toastTitle">رسالة</b>
+      <span id="toastText">تفاصيل</span>
+    </div>
+    <button id="toastBtn">تمام</button>
+  </div>
+
+  <!-- Optional audio -->
+  <audio id="sfxClick" preload="auto"><source src="assets/sounds/click.mp3" type="audio/mpeg"></audio>
+  <audio id="sfxWin" preload="auto"><source src="assets/sounds/win.mp3" type="audio/mpeg"></audio>
+
+  <script>
+    /* =========================================================
+       STORAGE KEYS
+    ========================================================= */
+    const SETTINGS_KEY = "familyGameSettings_v1";
+    const PLAYERS_KEY  = "familyPlayers";
+    const SCORES_KEY   = "familyScores";
+    const TURN_KEY     = "familyTurn";
+    const TURNCOUNT_KEY= "familyTurnCountInRound_v1";
+    const ROUND_STATE_KEY= "familyRoundState";
+    const STATS_KEY    = "familyGameStats_v1";
+    const BEST_KEY     = "familyBestTotal_v1";
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+    const $ = (s) => document.querySelector(s);
+    function safeJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+    function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+    function escapeHTML(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+      }[m]));
+    }
+
+    /* =========================================================
+       SETTINGS: sound/vibrate
+    ========================================================= */
+    const settings = safeJSON(SETTINGS_KEY, { sound:true, vibrate:true });
+    function playSfx(id){
+      if(!settings.sound) return;
+      const a = $(id);
+      if(!a) return;
+      try { a.currentTime = 0; a.play(); } catch(e){}
+    }
+    function click(){ playSfx("#sfxClick"); }
+    function win(){ playSfx("#sfxWin"); }
+    function vibrate(ms=18){
+      if(!settings.vibrate) return;
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    /* =========================================================
+       TOAST
+    ========================================================= */
+    let toastTimer = null;
+    function toast(title, text){
+      const el = $("#toast");
+      $("#toastTitle").textContent = title;
+      $("#toastText").textContent  = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> el.classList.remove("show"), 2300);
+    }
+    $("#toastBtn").addEventListener("click", ()=> $("#toast").classList.remove("show"));
+
+    /* =========================================================
+       DATA LOAD
+    ========================================================= */
+    const players = safeJSON(PLAYERS_KEY, []);
+    const scores  = safeJSON(SCORES_KEY, {});
+    const roundState = safeJSON(ROUND_STATE_KEY, { mode:"laugh", roundNo:1 });
+
+    const colors = [
+      "linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(251,191,36,.95), rgba(251,113,133,.88))",
+      "linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,211,238,.80))",
+      "linear-gradient(135deg, rgba(59,130,246,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(236,72,153,.92), rgba(251,191,36,.80))",
+      "linear-gradient(135deg, rgba(168,85,247,.92), rgba(251,113,133,.82))"
+    ];
+
+    function guard(){
+      if(!Array.isArray(players) || players.length < 2){
+        toast("لازم لاعبين", "هنرجعك لصفحة اللاعبين.");
+        setTimeout(()=> window.location.href = "players.html", 700);
+        return false;
+      }
+      return true;
+    }
+
+    /* =========================================================
+       SORT + STATS
+    ========================================================= */
+    function scoreOf(p){ return Number(scores[p.id] || 0); }
+
+    const sorted = players
+      .map(p => ({ p, pts: scoreOf(p) }))
+      .sort((a,b)=> b.pts - a.pts);
+
+    function totalSum(){
+      return sorted.reduce((s,x)=> s + x.pts, 0);
+    }
+
+    function bestTotalUpdate(){
+      const best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+      const now = totalSum();
+      const newBest = Math.max(best, now);
+      localStorage.setItem(BEST_KEY, String(newBest));
+      $("#bestLabel").textContent = `أفضل مجموع: ${newBest}`;
+      return { best: newBest, now };
+    }
+
+    function updateStats(){
+      const st = safeJSON(STATS_KEY, { lastPlayedISO:null, streakDays:0, bestTotal:0 });
+      // update bestTotal in stats too
+      const now = totalSum();
+      st.bestTotal = Math.max(st.bestTotal || 0, now);
+      saveJSON(STATS_KEY, st);
+    }
+
+    /* =========================================================
+       PODIUM
+    ========================================================= */
+    function medal(rank){
+      if(rank === 1) return "🥇";
+      if(rank === 2) return "🥈";
+      return "🥉";
+    }
+
+    function renderPodium(){
+      const podium = $("#podium");
+      podium.innerHTML = "";
+
+      // positions: 2,1,3 to look like a podium
+      const order = [
+        { idx: 1, cls:"second", label:"المركز التاني" },
+        { idx: 0, cls:"first",  label:"المركز الأول" },
+        { idx: 2, cls:"third",  label:"المركز التالت" },
+      ];
+
+      order.forEach((pos)=>{
+        const row = sorted[pos.idx];
+        const div = document.createElement("div");
+        div.className = "pod " + pos.cls;
+
+        if(!row){
+          div.innerHTML = `
+            <div class="rank">⭐ ${pos.label}</div>
+            <div class="av" style="background:rgba(255,255,255,.06);">➖</div>
+            <b>—</b>
+            <small>محتاج لاعب</small>
+            <div class="pts">⭐ 0</div>
+          `;
+          podium.appendChild(div);
+          return;
+        }
+
+        const bg = colors[row.p.colorIndex ?? (pos.idx % colors.length)];
+        div.innerHTML = `
+          <div class="rank">${medal(pos.idx+1)} ${pos.label}</div>
+          <div class="av" style="background:${bg};">${escapeHTML(row.p.avatar || "🙂")}</div>
+          <b>${escapeHTML(row.p.name)}</b>
+          <small>${niceLineForRank(pos.idx+1)}</small>
+          <div class="pts">⭐ ${row.pts}</div>
+        `;
+        podium.appendChild(div);
+      });
+    }
+
+    function niceLineForRank(r){
+      if(r === 1) return "ملك/ملكة الجولة 👑";
+      if(r === 2) return "قريب جدًا من القمة 🔥";
+      return "مقاتل جامد 💪";
+    }
+
+    /* =========================================================
+       FUN AWARDS (titles)
+    ========================================================= */
+    function pickAwards(){
+      // Awards are fun & safe for kids
+      // We create a few playful titles and choose players in a varied way.
+      const N = sorted.length;
+
+      const top = sorted[0]?.p || null;
+      const second = sorted[1]?.p || null;
+      const last = sorted[N-1]?.p || null;
+
+      // tie helpers
+      const ptsArr = sorted.map(x=>x.pts);
+      const maxPts = ptsArr[0] ?? 0;
+      const minPts = ptsArr[ptsArr.length-1] ?? 0;
+
+      const topTies = sorted.filter(x=>x.pts === maxPts).map(x=>x.p);
+      const lowTies = sorted.filter(x=>x.pts === minPts).map(x=>x.p);
+
+      function randFrom(arr){
+        return arr[Math.floor(Math.random()*arr.length)];
+      }
+
+      // Some titles (emoji + text)
+      const titles = [
+        { emoji:"🧠", name:"أسرع عقل",  desc:"أجمد إجابات وفكر سريع" },
+        { emoji:"😂", name:"نجم الضحك", desc:"ضحكنا أكتر واحد" },
+        { emoji:"⚡", name:"سريع التنفيذ", desc:"بيخلّص التحدي بسرعة" },
+        { emoji:"🌟", name:"روح الفريق", desc:"الكل كان مبسوط معاه" },
+        { emoji:"🎭", name:"فنان التمثيل", desc:"أحلى تمثيل وخيال" },
+      ];
+
+      // assign:
+      // - Winner gets "👑 بطل الجولة"
+      // - One random (not always winner) gets "روح الفريق"
+      // - If many ties for top: special title for them
+      const usedIds = new Set();
+      const picks = [];
+
+      function addAward(emoji, title, desc, player){
+        if(!player) return;
+        if(usedIds.has(player.id) && picks.length < 3){
+          // allow duplicates only if too few players
+        }
+        picks.push({ emoji, title, desc, player });
+        usedIds.add(player.id);
+      }
+
+      if(topTies.length > 1){
+        addAward("👑", "أبطال الجولة", `تعادل على المركز الأول (${maxPts} نقطة)`, randFrom(topTies));
+      }else{
+        addAward("👑", "بطل الجولة", "أعلى نقاط في الجولة", top);
+      }
+
+      // pick fun award for second if exists
+      if(second && second !== top){
+        addAward("🔥", "قريب من القمة", "فرق بسيط جدًا", second);
+      }
+
+      // random award
+      const randomPool = players.slice();
+      addAward("🌟", "روح الفريق", "الكل مبسوط معاه", randFrom(randomPool));
+
+      // consolation / positivity
+      const lowPick = lowTies.length ? randFrom(lowTies) : last;
+      if(lowPick){
+        addAward("💪", "مقاتل الجولة", "الجولة الجاية انت قدها!", lowPick);
+      }
+
+      // extra awards based on round mode (optional)
+      const mode = roundState?.mode || "laugh";
+      if(mode === "think"){
+        addAward("🧠", "لغزّاز العيلة", "فكر جامد!", randFrom(topTies.length ? topTies : [top].filter(Boolean)));
+      }else if(mode === "act"){
+        addAward("🎭", "نجم المسرح", "تمثيل عالمي!", randFrom(randomPool));
+      }else if(mode === "family"){
+        addAward("🤝", "قلب العيلة", "تعاون جميل!", randFrom(randomPool));
+      }else{
+        addAward("😂", "ضحكة اليوم", "ضحكنا جامد!", randFrom(randomPool));
+      }
+
+      // limit to 4 awards
+      return picks.slice(0, 4);
+    }
+
+    function renderAwards(){
+      const box = $("#awards");
+      box.innerHTML = "";
+      const awards = pickAwards();
+
+      awards.forEach((a, idx)=>{
+        const bg = colors[a.player.colorIndex ?? (idx % colors.length)];
+        const div = document.createElement("div");
+        div.className = "award";
+        div.innerHTML = `
+          <div class="left">
+            <div class="badge" style="background:${bg};">${a.emoji}</div>
+            <div style="min-width:0;">
+              <b>${escapeHTML(a.title)} — ${escapeHTML(a.player.name)}</b>
+              <small>${escapeHTML(a.desc)}</small>
+            </div>
+          </div>
+          <div class="right">⭐ ${scoreOf(a.player)}</div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    /* =========================================================
+       FULL LIST
+    ========================================================= */
+    function renderList(){
+      const list = $("#list");
+      list.innerHTML = "";
+
+      sorted.forEach((row, i)=>{
+        const div = document.createElement("div");
+        div.className = "row";
+        const bg = colors[row.p.colorIndex ?? (i % colors.length)];
+        const rank = i + 1;
+        const icon = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : "⭐"));
+        div.innerHTML = `
+          <div class="l">
+            <div class="av" style="background:${bg};">${escapeHTML(row.p.avatar || "🙂")}</div>
+            <b>${icon} ${escapeHTML(row.p.name)}</b>
+          </div>
+          <div class="pts">⭐ ${row.pts}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    /* =========================================================
+       HERO TEXT (dynamic)
+    ========================================================= */
+    function renderHero(){
+      const mode = roundState?.mode || "laugh";
+      const map = {
+        think:  "🧠 جولة تفكير جامدة!",
+        laugh:  "😂 ضحكنا كتير!",
+        act:    "🎭 تمثيل عالمي!",
+        family: "👨‍👩‍👧‍👦 تعاون العيلة أحلى حاجة!",
+      };
+      $("#subTitle").textContent = `${map[mode] || "نتايج الجولة"} — الجولة رقم ${roundState?.roundNo || 1}`;
+
+      const topPts = sorted[0]?.pts ?? 0;
+      const topName = sorted[0]?.p?.name || "—";
+      $("#heroText").textContent = `المركز الأول: ${topName} بـ ${topPts} نقطة ⭐`;
+    }
+
+    /* =========================================================
+       CONFETTI (no libs)
+    ========================================================= */
+    const conf = {
+      on: true,
+      pieces: [],
+      last: 0
+    };
+
+    function resizeCanvas(){
+      const c = $("#confetti");
+      c.width = Math.floor(window.innerWidth * devicePixelRatio);
+      c.height = Math.floor(window.innerHeight * devicePixelRatio);
+    }
+
+    function makeConfetti(count=120){
+      const c = $("#confetti");
+      const w = c.width, h = c.height;
+
+      conf.pieces = [];
+      for(let i=0;i<count;i++){
+        conf.pieces.push({
+          x: Math.random()*w,
+          y: -Math.random()*h*0.4,
+          r: 4 + Math.random()*10,
+          vx: (-1 + Math.random()*2) * 1.2,
+          vy: 1.6 + Math.random()*2.2,
+          rot: Math.random()*Math.PI*2,
+          vr: (-1 + Math.random()*2) * 0.08,
+          alpha: 0.7 + Math.random()*0.3,
+          shape: Math.random() < 0.75 ? "rect" : "circle",
+          hue: Math.floor(Math.random()*360)
+        });
+      }
+    }
+
+    function drawConfetti(ts){
+      if(!conf.on) return;
+      const c = $("#confetti");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+
+      ctx.clearRect(0,0,w,h);
+
+      conf.pieces.forEach(p=>{
+        p.x += p.vx * devicePixelRatio;
+        p.y += p.vy * devicePixelRatio;
+        p.rot += p.vr;
+
+        if(p.y > h + 50){
+          p.y = -20;
+          p.x = Math.random()*w;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+
+        ctx.fillStyle = `hsla(${p.hue}, 90%, 60%, ${p.alpha})`;
+
+        if(p.shape === "rect"){
+          ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.7);
+        }else{
+          ctx.beginPath();
+          ctx.arc(0,0, p.r*0.35, 0, Math.PI*2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      });
+
+      requestAnimationFrame(drawConfetti);
+    }
+
+    function burst(){
+      // short burst effect by increasing velocity for a moment
+      conf.pieces.forEach(p=>{
+        p.vy += Math.random()*1.5;
+        p.vx += (-1 + Math.random()*2) * 0.6;
+      });
+    }
+
+    /* =========================================================
+       ACTIONS
+    ========================================================= */
+    function resetRoundKeepPlayers(){
+      // clear turn + turnCount (start new round)
+      localStorage.setItem(TURN_KEY, "0");
+      localStorage.setItem(TURNCOUNT_KEY, "0");
+
+      // reset scores for a new round
+      const newScores = {};
+      players.forEach(p => newScores[p.id] = 0);
+      saveJSON(SCORES_KEY, newScores);
+    }
+
+    function goHome(){
+      click(); vibrate(12);
+      window.location.href = "index.html";
+    }
+
+    function goPlayers(){
+      click(); vibrate(12);
+      window.location.href = "players.html";
+    }
+
+    function goMode(){
+      click(); vibrate(12);
+      window.location.href = "mode.html";
+    }
+
+    function playAgain(){
+      click(); vibrate(18);
+      resetRoundKeepPlayers();
+      toast("🔁 جاهزين!", "هنبدأ جولة جديدة دلوقتي");
+      setTimeout(()=> window.location.href = "mode.html", 450);
+    }
+
+    /* =========================================================
+       INIT
+    ========================================================= */
+    function init(){
+      if(!guard()) return;
+
+      renderHero();
+      renderPodium();
+      renderAwards();
+      renderList();
+
+      const { best, now } = bestTotalUpdate();
+      updateStats();
+
+      // celebratory
+      win();
+      vibrate(25);
+
+      // confetti
+      resizeCanvas();
+      makeConfetti(Math.min(160, 90 + players.length*20));
+      requestAnimationFrame(drawConfetti);
+      setTimeout(burst, 250);
+
+      if(now >= best){
+        toast("🏆 رقم قياسي!", "دي أحسن نتيجة مجموع لحد دلوقتي!");
+      } else {
+        toast("👏 برافو", "جولة حلوة… العبوا تاني 😄");
+      }
+
+      window.addEventListener("resize", ()=> {
+        resizeCanvas();
+        makeConfetti(Math.min(160, 90 + players.length*20));
+      });
+    }
+
+    $("#homeBtn").addEventListener("click", goHome);
+    $("#playersBtn").addEventListener("click", goPlayers);
+    $("#changeModeBtn").addEventListener("click", goMode);
+    $("#playAgainBtn").addEventListener("click", playAgain);
+
+    init();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/result.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(console.error);
+    });
+  }
+</script>
+</body>
+</html>

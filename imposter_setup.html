@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0B1220"/>
+  <meta name="color-scheme" content="dark"/>
+  <title>🥤 بكاسة — الخربشة السرّية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* New palette */
+      --bg0:#070A12;
+      --bg1:#0B1220;
+      --bg2:#0E1B33;
+
+      --txt:#F5FAFF;
+      --muted: rgba(245,250,255,.78);
+      --muted2: rgba(245,250,255,.62);
+
+      --card: rgba(255,255,255,.07);
+      --stroke: rgba(255,255,255,.12);
+
+      --g1:#34D399; /* emerald */
+      --g2:#60A5FA; /* blue */
+      --g3:#FBBF24; /* amber */
+      --g4:#FB7185; /* rose */
+
+      --danger:#EF4444;
+      --ok:#22C55E;
+
+      --r-xl: 26px;
+      --r-lg: 20px;
+      --r-md: 16px;
+
+      --sh1: 0 18px 55px rgba(0,0,0,.55);
+      --sh2: 0 12px 26px rgba(0,0,0,.35);
+
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html, body{ height:100%; }
+    body{
+      color: var(--txt);
+      background:
+        radial-gradient(1000px 650px at 15% 10%, rgba(96,165,250,.18), transparent 55%),
+        radial-gradient(900px 650px at 90% 20%, rgba(52,211,153,.16), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(251,191,36,.12), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      overflow-x:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Make it truly responsive on mobile browsers */
+    .app{
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-left))
+               calc(12px + var(--safe-bot)) calc(12px + var(--safe-right));
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+    }
+
+    .shell{
+      width: min(520px, 100%);
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      min-height: 100%;
+    }
+
+    /* Topbar */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--sh2);
+    }
+
+    .brand{
+      display:flex; align-items:center; gap: 10px;
+      min-width: 0;
+    }
+    .logo{
+      width: 42px; height: 42px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(52,211,153,.9), rgba(96,165,250,.9));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 16px 32px rgba(0,0,0,.35);
+      flex: 0 0 auto;
+    }
+    .logo span{ font-size: 20px; }
+    .bt{
+      min-width: 0;
+      line-height: 1.1;
+    }
+    .bt b{
+      display:block;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+    .bt small{
+      display:block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.74);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      font-weight: 900;
+      font-size: 12px;
+      color: rgba(255,255,255,.88);
+      flex: 0 0 auto;
+    }
+
+    /* Card: scroll-safe (no cut) */
+    .card{
+      flex: 1;
+      min-height: 0;             /* critical for flex scroll */
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--sh1);
+      backdrop-filter: blur(14px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(700px 280px at 18% 0%, rgba(96,165,250,.16), transparent 55%),
+        radial-gradient(800px 320px at 90% 18%, rgba(52,211,153,.14), transparent 60%),
+        radial-gradient(900px 360px at 50% 110%, rgba(251,191,36,.11), transparent 62%);
+      pointer-events:none;
+    }
+
+    .cardInner{
+      position:relative;
+      height: 100%;
+      min-height: 0;
+      overflow:auto;             /* scroll inside the card */
+      padding: 14px;
+      scroll-behavior:smooth;
+    }
+
+    /* Generic */
+    .h1{ font-size: 20px; font-weight: 900; letter-spacing:.2px; }
+    .p{ font-size: 13px; font-weight: 800; color: var(--muted); line-height:1.85; }
+    .sp10{ height: 10px; }
+    .sp6{ height: 6px; }
+
+    .view{ display:none; }
+    .view.show{ display:block; animation: in .18s ease both; }
+    @keyframes in{ from{ opacity:0; transform: translateY(10px);} to{ opacity:1; transform: translateY(0);} }
+
+    .panel{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--r-lg);
+      padding: 12px;
+    }
+
+    /* Form */
+    .row{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+
+    .input{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.95);
+      outline:none;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .input::placeholder{ color: rgba(255,255,255,.45); font-weight: 900; }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      border-radius: 18px;
+      padding: 12px 12px;
+      font-weight: 900;
+      font-size: 14px;
+      transition: transform .12s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: scale(.985); }
+
+    .btnPrimary{
+      width:100%;
+      color:#071018;
+      background: linear-gradient(135deg, var(--g3), var(--g4));
+      box-shadow: 0 16px 28px rgba(251,191,36,.10), 0 10px 0 rgba(0,0,0,.22);
+      padding: 14px 14px;
+      border-radius: 22px;
+      font-size: 15px;
+    }
+    .btnPrimary:active{
+      transform: translateY(3px);
+      box-shadow: 0 12px 22px rgba(251,191,36,.10), 0 6px 0 rgba(0,0,0,.22);
+    }
+
+    .btnGhost{
+      width:100%;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.92);
+    }
+
+    .btnRow2{ display:flex; gap: 10px; }
+    .btnRow2 > button{ flex:1; }
+
+    /* Categories */
+    .cats{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cat{
+      cursor:pointer;
+      display:flex; align-items:center; gap: 10px;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      transition: .15s ease;
+      user-select:none;
+      min-width: 0;
+    }
+    .cat:active{ transform: scale(.985); }
+    .cat .ic{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(96,165,250,.42), rgba(52,211,153,.32));
+      border: 1px solid rgba(255,255,255,.12);
+      flex: 0 0 auto;
+      font-size: 20px;
+    }
+    .cat .tx{ min-width:0; }
+    .cat .tx b{
+      display:block;
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .cat .tx small{
+      display:block;
+      margin-top:2px;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .cat.selected{
+      border-color: rgba(52,211,153,.45);
+      background: rgba(52,211,153,.10);
+    }
+    .cat.selected .ic{
+      background: linear-gradient(135deg, rgba(52,211,153,.80), rgba(96,165,250,.55));
+    }
+
+    /* Stepper */
+    .stepper{
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .sbtn{
+      width: 48px; height: 42px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:#fff;
+      font-weight: 900;
+      font-size: 18px;
+      cursor:pointer;
+    }
+    .smid{ flex:1; text-align:center; }
+    .smid b{ display:block; font-size: 16px; font-weight: 900; }
+    .smid small{ display:block; margin-top:2px; font-size: 11px; font-weight: 900; color: rgba(255,255,255,.72); }
+
+    /* Players list */
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+      max-height: min(36vh, 260px);  /* responsive */
+      overflow:auto;
+      padding-right: 2px;
+    }
+    .prow{
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 10px 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .pname{
+      display:flex; align-items:center; gap: 10px;
+      font-weight: 900;
+      font-size: 14px;
+      min-width:0;
+    }
+    .badge{
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.85);
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .pname span:last-child{
+      min-width:0;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .del{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(239,68,68,.12);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+    }
+
+    /* Handoff / Center views */
+    .center{
+      min-height: min(62vh, 520px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .big{ font-size: 22px; font-weight: 900; line-height:1.4; }
+    .namePill{
+      display:inline-flex; align-items:center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
+      max-width: 100%;
+    }
+    .hint{
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.74);
+      line-height:1.85;
+      max-width: 360px;
+    }
+
+    /* Scratch circle (responsive!) */
+    .scratchWrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap: 12px;
+      padding: 10px 0 2px;
+    }
+
+    .circleShell{
+      position:relative;
+      width: clamp(155px, 52vw, 240px);
+      height: clamp(155px, 52vw, 240px);
+      border-radius: 50%;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 24px 55px rgba(0,0,0,.45);
+      background: rgba(0,0,0,.18);
+      isolation: isolate;
+    }
+    .circleGlow{
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(160px 160px at 30% 25%, rgba(96,165,250,.24), transparent 60%),
+        radial-gradient(190px 190px at 75% 75%, rgba(52,211,153,.20), transparent 62%),
+        radial-gradient(240px 240px at 50% 110%, rgba(251,191,36,.12), transparent 65%);
+      z-index:0; pointer-events:none;
+    }
+    canvas{
+      position:absolute; inset:0;
+      width:100%; height:100%;
+      display:block;
+      touch-action: none;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    #wordCanvas{ z-index:1; }
+    #coverCanvas{ z-index:2; }
+
+    .meterRow{
+      width:min(420px, 100%);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-top: 4px;
+      color: rgba(255,255,255,.86);
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .meter{
+      flex:1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .meter i{
+      display:block; height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(52,211,153,.95), rgba(96,165,250,.95), rgba(251,191,36,.9));
+      border-radius: 999px;
+      transition: width .12s ease;
+    }
+
+    .tipBubble{
+      width:min(420px, 100%);
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      text-align:center;
+      font-weight: 900;
+      font-size: 12px;
+      color: rgba(255,255,255,.82);
+      line-height: 1.85;
+    }
+
+    /* sticky bottom actions inside card (never cut) */
+    .stickyActions{
+      position: sticky;
+      bottom: -14px;
+      padding-top: 10px;
+      padding-bottom: 2px;
+      background: linear-gradient(180deg, rgba(11,18,32,0), rgba(11,18,32,.72) 35%, rgba(11,18,32,.90));
+      backdrop-filter: blur(10px);
+    }
+
+    .footer{
+      text-align:center;
+      color: rgba(255,255,255,.64);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 0 0;
+    }
+
+    .shake{ animation: shake .28s ease; }
+    @keyframes shake{ 0%{ transform: translateX(0);} 25%{ transform: translateX(-4px);} 50%{ transform: translateX(4px);} 75%{ transform: translateX(-3px);} 100%{ transform: translateX(0);} }
+    ::-webkit-scrollbar{ width:0; height:0; }
+
+    /* Desktop guard (optional) */
+    .desktopGuard{
+      position:fixed; inset:0;
+      display:none; place-items:center;
+      background: rgba(0,0,0,.78);
+      z-index: 9999;
+      padding: 18px;
+      text-align:center;
+    }
+    .desktopGuard .box{
+      width:min(520px, 100%);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--sh1);
+      backdrop-filter: blur(12px);
+    }
+    .desktopGuard h2{ font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+    .desktopGuard p{ color: var(--muted); line-height:1.8; font-size: 14px; }
+  </style>
+</head>
+
+<body>
+  <div class="desktopGuard" id="desktopGuard" aria-hidden="true">
+    <div class="box">
+      <h2>📱 اللعبة موبايل بس</h2>
+      <p>لو بتجرب من الكمبيوتر: فعل وضع الموبايل (Device Toolbar) عشان تشوف الـ Responsive صح.</p>
+    </div>
+  </div>
+
+  <main class="app">
+    <section class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo"><span>🥤</span></div>
+          <div class="bt">
+            <b>بكاسة — الخربشة السرّية</b>
+            <small id="subTitle">اختار المجال + ضيف الأسماء + ابدأ</small>
+          </div>
+        </div>
+        <div class="pill" id="pillRound">🎲 جولة: 1</div>
+      </header>
+
+      <section class="card">
+        <div class="cardInner">
+
+          <!-- ===== SETUP ===== -->
+          <div class="view show" id="vSetup">
+            <div class="h1">🎛️ إعداد اللعبة</div>
+            <div class="p">كل لاعب يخربش لوحده… واللي “برّه” مش هيشوف الكلمة.</div>
+            <div class="sp10"></div>
+
+            <div class="panel">
+              <div class="p" style="margin-bottom:8px">اختار المجال 👇</div>
+              <div class="cats" id="cats">
+                <div class="cat selected" data-cat="food">
+                  <div class="ic">🍲</div>
+                  <div class="tx"><b>أكلات</b><small>مصري + عالمي</small></div>
+                </div>
+                <div class="cat" data-cat="clothes">
+                  <div class="ic">👕</div>
+                  <div class="tx"><b>ملابس</b><small>قطع وأنواع</small></div>
+                </div>
+                <div class="cat" data-cat="things">
+                  <div class="ic">🧰</div>
+                  <div class="tx"><b>أشياء</b><small>حاجات يومية</small></div>
+                </div>
+                <div class="cat" data-cat="places">
+                  <div class="ic">📍</div>
+                  <div class="tx"><b>أماكن</b><small>مناطق وسفر</small></div>
+                </div>
+              </div>
+
+              <div class="sp10"></div>
+
+              <div class="stepper">
+                <button class="sbtn" id="outMinus">−</button>
+                <div class="smid">
+                  <b id="outCountTxt">1</b>
+                  <small>عدد اللي برّه</small>
+                </div>
+                <button class="sbtn" id="outPlus">+</button>
+              </div>
+            </div>
+
+            <div class="sp10"></div>
+
+            <div class="panel">
+              <div class="p" style="margin-bottom:8px">ضيف اللاعبين 👇</div>
+              <div class="row">
+                <input class="input" id="playerInput" placeholder="اكتب اسم (مثال: حمزة)"/>
+                <button class="btn" id="addPlayerBtn" style="min-width:92px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#071018;">إضافة</button>
+              </div>
+
+              <div class="sp10"></div>
+
+              <div class="btnRow2">
+                <button class="btn btnGhost" id="btnImport">📥 استيراد أسماء</button>
+                <button class="btn btnGhost" id="btnClear">🧹 تصفير</button>
+              </div>
+
+              <div class="sp10"></div>
+
+              <div class="list" id="playersList"></div>
+            </div>
+
+            <div class="stickyActions">
+              <button class="btn btnPrimary" id="btnStart">🚀 ابدأ الخربشة</button>
+              <div class="footer">صُنع بواسطة <b>حمزة</b> ❤️</div>
+            </div>
+          </div>
+
+          <!-- ===== HANDOFF ===== -->
+          <div class="view" id="vHandoff">
+            <div class="center">
+              <div class="big">📱 ادّي الموبايل لـ</div>
+              <div class="namePill" id="handoffName">—</div>
+              <div class="hint">اللي ماسك الموبايل بس يخربش… والباقي يبص بعيد 😄</div>
+
+              <div style="width:min(420px,100%); display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+                <button class="btn btnPrimary" id="btnReady">جاهز ✅</button>
+                <button class="btn btnGhost" id="btnBack">⬅️ رجوع للإعداد</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== SCRATCH ===== -->
+          <div class="view" id="vScratch">
+            <div class="scratchWrap">
+              <div class="h1" id="scratchWho" style="text-align:center">دور: —</div>
+              <div class="p" style="text-align:center">اخربش جوّه الدائرة… الكلمة هتظهر تدريجيًا ✨</div>
+
+              <div class="sp6"></div>
+
+              <div class="circleShell" id="circleShell">
+                <div class="circleGlow"></div>
+                <canvas id="wordCanvas"></canvas>
+                <canvas id="coverCanvas"></canvas>
+              </div>
+
+              <div class="meterRow">
+                <span>👆 خربش</span>
+                <div class="meter"><i id="meterBar"></i></div>
+                <span id="meterPct">0%</span>
+              </div>
+
+              <div class="tipBubble" id="tipBubble">—</div>
+
+              <div class="stickyActions" style="width:min(420px,100%);">
+                <button class="btn btnPrimary" id="btnNext" disabled>التالي ⏭️</button>
+                <button class="btn btnGhost" id="btnScratchBack" style="margin-top:10px;">⬅️ إلغاء الجولة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== DONE ===== -->
+          <div class="view" id="vDone">
+            <div class="center">
+              <div class="big">✅ خلصنا الخربشة</div>
+              <div class="hint">
+                ابدأوا مرحلة الأسئلة بصوت عالي… واللي “برّه” يحاول يمثل إنه فاهم 😄
+              </div>
+
+              <div class="panel" style="width:min(420px,100%); text-align:center;">
+                <div class="p" style="margin-bottom:6px;"><b>الكلمة كانت:</b></div>
+                <div class="badge" id="finalWord" style="display:inline-block; font-size:14px;">—</div>
+                <div class="sp10"></div>
+                <div class="p" style="margin-bottom:6px;"><b>اللي برّه:</b></div>
+                <div class="badge" id="finalOut" style="display:inline-block; font-size:14px;">—</div>
+              </div>
+
+              <div style="width:min(420px,100%); display:flex; flex-direction:column; gap:10px;">
+                <button class="btn btnPrimary" id="btnNewRound">🎲 جولة جديدة</button>
+                <button class="btn btnGhost" id="btnHome">🏠 رجوع للإعداد</button>
+              </div>
+
+              <div class="footer">ملاحظة: الصوت بيشتغل بعد أول لمسة 👌</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+<script>
+  /* ===========================================================
+     Responsive Bekasa Scratch (Fixed)
+     - Card scroll prevents cut-off
+     - Circle size uses clamp -> fits any mobile
+     - Pointer + touch + mouse
+     - WebAudio scratch noise
+     =========================================================== */
+
+  const $ = (s)=>document.querySelector(s);
+  const $$ = (s)=>Array.from(document.querySelectorAll(s));
+
+  /* ===== Desktop guard ===== */
+  const desktopGuard = $("#desktopGuard");
+  function guard(){
+    const tooWide = innerWidth > 700;
+    const noTouch = (navigator.maxTouchPoints || 0) === 0;
+    desktopGuard.style.display = (tooWide && noTouch) ? "grid" : "none";
+    desktopGuard.setAttribute("aria-hidden", (tooWide && noTouch) ? "false" : "true");
+  }
+  guard(); addEventListener("resize", guard);
+
+  /* ===== Helpers ===== */
+  function vibrate(ms=18){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, (m)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+  }
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function randPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  /* ===== Word lists (food/clothes/things/places) ===== */
+  const WORDS = {
+    food: [
+      "كشري","ملوخية","محشي","كباب","كفتة","فتة","طعمية","فول مدمس","شاورما","حواوشي","سجق","كبدة اسكندراني","كوارع","ممبار",
+      "حمام محشي","سمك مشوي","جمبري","بسطرمة","جبنة رومي","فطير مشلتت","طحينة","حلاوة","كنافة","قطايف","بسبوسة","أم علي","مهلبية",
+      "مكرونة بشاميل","مكرونة بالسجق","بيتزا","برجر","كريب","وافل","آيس كريم","فشار","رنجة","فسيخ","مخلل","سلطة طحينة","عصير قصب",
+      "قهوة سادة","شاي بلبن","سحلب","شوكولاتة ساخنة","مانجو","جوافة","رمان","بلح"
+    ],
+    clothes: [
+      "تيشيرت","قميص","بنطلون جينز","بنطلون قماش","شورت","جاكيت","هودي","سويتر","بالطو","بدلة","كرافتة","فستان","تنورة","عباية","طرحة",
+      "حجاب","جلابية","بيجامة","روب","ليجنز","شراب","حزام","قفازات","كاب","طاقية","شال","ساعة","كوتشي","جزمة","شبشب","صندل","بوط",
+      "شنطة ظهر","شنطة يد","شنطة كروس","بدلة رياضية","تيشيرت رياضي"
+    ],
+    things: [
+      "مفتاح","محفظة","موبايل","شاحن","سماعة","باور بنك","لاب توب","فلاشة","ريموت","راوتر","لمبة","مروحة","تكييف","دفاية","ميكروويف",
+      "كاتل","مكواة","مقص","دباسة","شريط لاصق","قلم","كتاب","شنطة","زجاجة مية","كوباية","طبق","معلقة","سكينة","حلة","طاسة","فوطة",
+      "سجادة","مخدة","بطانية","مشط","فرشة أسنان","معجون أسنان","شامبو","صابون","عطر","مناديل","مطهر","كمامة","مراية","كرسي","ترابيزة",
+      "مفك","مطرقة","بطارية","كشاف","ولاعة","شمعة"
+    ],
+    places: [
+      "التحرير","رمسيس","العتبة","مدينة نصر","المعادي","الزمالك","الدقي","المهندسين","الهرم","فيصل","شبرا","حلوان","العباسية","الحسين",
+      "خان الخليلي","وسط البلد","6 أكتوبر","الشيخ زايد","الإسكندرية","ستانلي","المعمورة","شرم الشيخ","دهب","الغردقة","العين السخنة","مطروح",
+      "الأقصر","أسوان","المطار","محطة المترو","الجامعة","المدرسة","المستشفى","السينما","المول","القهوة","الكورنيش","النيل"
+    ]
+  };
+
+  const PLAYERS_KEY = "familyPlayers";
+
+  /* ===== UI ===== */
+  const subTitle = $("#subTitle");
+  const pillRound = $("#pillRound");
+
+  const vSetup = $("#vSetup");
+  const vHandoff = $("#vHandoff");
+  const vScratch = $("#vScratch");
+  const vDone = $("#vDone");
+
+  function showView(v){
+    [vSetup,vHandoff,vScratch,vDone].forEach(x=>x.classList.remove("show"));
+    v.classList.add("show");
+  }
+
+  /* ===== State ===== */
+  const state = {
+    round: 1,
+    category: "food",
+    players: [],
+    outCount: 1,
+    secret: "",
+    outIdxs: [],
+    order: [],
+    turn: 0
+  };
+
+  function syncHeader(){
+    pillRound.textContent = `🎲 جولة: ${state.round}`;
+    const catName = ({food:"أكلات",clothes:"ملابس",things:"أشياء",places:"أماكن"})[state.category] || "—";
+    subTitle.textContent = `المجال: ${catName} • لاعبين: ${state.players.length} • برّه: ${state.outCount}`;
+  }
+
+  /* ===== Setup handlers ===== */
+  const cats = $("#cats");
+  const outMinus = $("#outMinus");
+  const outPlus = $("#outPlus");
+  const outCountTxt = $("#outCountTxt");
+
+  const playerInput = $("#playerInput");
+  const addPlayerBtn = $("#addPlayerBtn");
+  const playersList = $("#playersList");
+
+  const btnImport = $("#btnImport");
+  const btnClear = $("#btnClear");
+  const btnStart = $("#btnStart");
+
+  function renderSetup(){
+    $$(".cat").forEach(el=> el.classList.toggle("selected", el.dataset.cat === state.category));
+    outCountTxt.textContent = String(state.outCount);
+    renderPlayers();
+    syncHeader();
+  }
+
+  function renderPlayers(){
+    playersList.innerHTML = "";
+    if(state.players.length === 0){
+      const e = document.createElement("div");
+      e.className = "p";
+      e.style.textAlign = "center";
+      e.style.padding = "6px 4px";
+      e.textContent = "ضيف أسماء اللاعبين…";
+      playersList.appendChild(e);
+      return;
+    }
+
+    state.players.forEach((name, idx)=>{
+      const row = document.createElement("div");
+      row.className = "prow";
+
+      const left = document.createElement("div");
+      left.className = "pname";
+      left.innerHTML = `<span class="badge">#${idx+1}</span><span>${escapeHtml(name)}</span>`;
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "✕";
+      del.onclick = ()=>{
+        vibrate(14);
+        state.players.splice(idx,1);
+        state.outCount = Math.min(state.outCount, Math.max(1, state.players.length - 1));
+        renderSetup();
+      };
+
+      row.appendChild(left);
+      row.appendChild(del);
+      playersList.appendChild(row);
+    });
+  }
+
+  cats.addEventListener("click",(e)=>{
+    const cat = e.target.closest(".cat");
+    if(!cat) return;
+    vibrate(10);
+    state.category = cat.dataset.cat;
+    renderSetup();
+  });
+
+  outMinus.onclick = ()=>{
+    vibrate(10);
+    state.outCount = Math.max(1, state.outCount - 1);
+    renderSetup();
+  };
+  outPlus.onclick = ()=>{
+    vibrate(10);
+    const max = Math.max(1, state.players.length - 1);
+    state.outCount = Math.min(max, state.outCount + 1);
+    renderSetup();
+  };
+
+  function addPlayer(){
+    const name = (playerInput.value || "").trim();
+    if(!name){
+      playerInput.classList.add("shake");
+      setTimeout(()=>playerInput.classList.remove("shake"), 280);
+      return;
+    }
+    if(state.players.includes(name)) return alert("الاسم ده موجود قبل كده 😄");
+    state.players.push(name);
+    playerInput.value = "";
+    state.outCount = Math.min(state.outCount, Math.max(1, state.players.length - 1));
+    vibrate(12);
+    renderSetup();
+  }
+  addPlayerBtn.onclick = addPlayer;
+  playerInput.addEventListener("keydown",(e)=>{ if(e.key==="Enter") addPlayer(); });
+
+  btnImport.onclick = ()=>{
+    try{
+      const arr = JSON.parse(localStorage.getItem(PLAYERS_KEY) || "[]");
+      if(Array.isArray(arr) && arr.length){
+        state.players = Array.from(new Set(arr.map(x=>String(x).trim()).filter(Boolean)));
+        state.outCount = Math.min(state.outCount, Math.max(1, state.players.length - 1));
+        vibrate(20);
+        renderSetup();
+      }else{
+        alert("مفيش أسماء محفوظة باسم familyPlayers.");
+      }
+    }catch(e){
+      alert("حصل خطأ في الاستيراد.");
+    }
+  };
+
+  btnClear.onclick = ()=>{
+    if(confirm("هتصفّر الأسماء والإعدادات. متأكد؟")){
+      vibrate(20);
+      state.players = [];
+      state.category = "food";
+      state.outCount = 1;
+      renderSetup();
+    }
+  };
+
+  btnStart.onclick = ()=>{
+    vibrate(20);
+    if(state.players.length < 3) return alert("لازم على الأقل 3 لاعبين 👨‍👩‍👧‍👦");
+    const max = state.players.length - 1;
+    if(state.outCount < 1 || state.outCount > max) return alert(`عدد اللي برّه لازم يكون بين 1 و ${max}`);
+    startRound();
+  };
+
+  /* ===== Round ===== */
+  function pickOutIdxs(n,k){
+    const idxs = Array.from({length:n}, (_,i)=>i);
+    shuffle(idxs);
+    return idxs.slice(0,k);
+  }
+
+  function startRound(){
+    state.secret = randPick(WORDS[state.category]);
+    state.outIdxs = pickOutIdxs(state.players.length, state.outCount);
+    state.order = shuffle(Array.from({length:state.players.length}, (_,i)=>i));
+    state.turn = 0;
+    showHandoff();
+  }
+
+  /* ===== Handoff ===== */
+  const handoffName = $("#handoffName");
+  const btnReady = $("#btnReady");
+  const btnBack = $("#btnBack");
+
+  function showHandoff(){
+    const idx = state.order[state.turn];
+    handoffName.textContent = state.players[idx];
+    syncHeader();
+    showView(vHandoff);
+  }
+
+  btnBack.onclick = ()=>{
+    if(confirm("ترجع للإعداد؟ هتضيع الجولة الحالية.")){
+      showView(vSetup);
+    }
+  };
+  btnReady.onclick = ()=>{ vibrate(12); showScratch(); };
+
+    /* ===========================================================
+     Scratch engine v2 (FIXED)
+     - DPR-safe: everything uses real canvas pixels
+     - Easier scratch: bigger brush + lower threshold
+     - Word always visible under cover
+     =========================================================== */
+
+  const circleShell = $("#circleShell");
+  const wordCanvas = $("#wordCanvas");
+  const coverCanvas = $("#coverCanvas");
+  const scratchWho = $("#scratchWho");
+  const tipBubble = $("#tipBubble");
+  const btnNext = $("#btnNext");
+  const btnScratchBack = $("#btnScratchBack");
+  const meterBar = $("#meterBar");
+  const meterPct = $("#meterPct");
+
+  let wctx, cctx;
+  let dpr = 1;
+  let cssW = 0, cssH = 0;     // CSS pixels
+  let CW = 0, CH = 0;         // real canvas pixels (includes dpr)
+
+  let isDown = false;
+  let lastPt = null;
+  let pct = 0;
+  let meterTick = 0;
+
+  // أسهل: أول ما يوصل 8% يبقى يقدر يكمل
+  const THRESH = 8;
+
+  // Brush size dynamic (easier)
+  function brushPx(){
+    // 10% من نصف قطر الدائرة تقريبًا
+    const r = Math.min(CW, CH) * 0.5;
+    return Math.max(18 * dpr, r * 0.10); // كبير ومريح
+  }
+
+  /* ===== WebAudio scratch ===== */
+  let audioCtx=null, noiseSrc=null, gain=null, filter=null;
+  function ensureAudio(){
+    if(audioCtx) return;
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const out = noiseBuffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++) out[i] = (Math.random()*2-1) * 0.5;
+
+      noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuffer;
+      noiseSrc.loop = true;
+
+      filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 950;
+      filter.Q.value = 1.2;
+
+      gain = audioCtx.createGain();
+      gain.gain.value = 0.0001;
+
+      noiseSrc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noiseSrc.start(0);
+    }catch(e){
+      audioCtx=null;
+    }
+  }
+  function setVol(v){ if(gain) gain.gain.value = Math.max(0.0001, Math.min(0.08, v)); }
+  function stopSound(){ setVol(0.0001); }
+
+  /* ===== DPR-safe sizing ===== */
+  function resizeCanvas(){
+    const rect = circleShell.getBoundingClientRect();
+    dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+
+    cssW = Math.round(rect.width);
+    cssH = Math.round(rect.height);
+
+    CW = Math.max(2, Math.round(cssW * dpr));
+    CH = Math.max(2, Math.round(cssH * dpr));
+
+    [wordCanvas, coverCanvas].forEach(c=>{
+      c.width = CW;
+      c.height = CH;
+      c.style.width = cssW + "px";
+      c.style.height = cssH + "px";
+    });
+
+    wctx = wordCanvas.getContext("2d");
+    cctx = coverCanvas.getContext("2d");
+
+    // reset transforms (we draw in real pixels)
+    wctx.setTransform(1,0,0,1,0,0);
+    cctx.setTransform(1,0,0,1,0,0);
+  }
+
+  function clipCircle(ctx){
+    ctx.beginPath();
+    ctx.arc(CW/2, CH/2, Math.min(CW,CH)/2, 0, Math.PI*2);
+    ctx.clip();
+  }
+
+  /* ===== Fit text inside circle ===== */
+  function fitFont(ctx, text, maxWidthPx, startPx){
+    let size = startPx;
+    while(size > 10*dpr){
+      ctx.font = `900 ${Math.round(size)}px Cairo`;
+      if(ctx.measureText(text).width <= maxWidthPx) break;
+      size -= 2*dpr;
+    }
+    return size;
+  }
+
+  function drawWord(secret, isOut){
+    wctx.clearRect(0,0,CW,CH);
+
+    // background
+    wctx.save();
+    clipCircle(wctx);
+
+    const bg = wctx.createLinearGradient(0,0,CW,CH);
+    bg.addColorStop(0,"rgba(255,255,255,.10)");
+    bg.addColorStop(1,"rgba(255,255,255,.04)");
+    wctx.fillStyle = bg;
+    wctx.fillRect(0,0,CW,CH);
+
+    const glow = wctx.createRadialGradient(CW*0.35, CH*0.30, 10, CW/2, CH/2, CW*0.70);
+    glow.addColorStop(0,"rgba(96,165,250,.26)");
+    glow.addColorStop(1,"rgba(52,211,153,0)");
+    wctx.fillStyle = glow;
+    wctx.fillRect(0,0,CW,CH);
+
+    wctx.restore();
+
+    // text
+    const main = isOut ? "🚫 إنت برّه" : secret;
+    const sub  = isOut ? "متقولش… وخليك طبيعي 😄" : "دي الكلمة 👇";
+
+    wctx.save();
+    wctx.textAlign = "center";
+    wctx.textBaseline = "middle";
+    wctx.shadowColor = "rgba(0,0,0,.55)";
+    wctx.shadowBlur = 24;
+
+    const maxW = CW * 0.78;
+    const mainSize = fitFont(wctx, main, maxW, 26*dpr);
+
+    wctx.fillStyle = "rgba(245,250,255,.97)";
+    wctx.font = `900 ${Math.round(mainSize)}px Cairo`;
+    wctx.fillText(main, CW/2, CH/2 - 10*dpr);
+
+    wctx.shadowBlur = 0;
+    wctx.fillStyle = "rgba(245,250,255,.76)";
+    wctx.font = `900 ${Math.round(12*dpr)}px Cairo`;
+    wctx.fillText(sub, CW/2, CH/2 + 28*dpr);
+
+    wctx.restore();
+  }
+
+  function drawCover(){
+    cctx.clearRect(0,0,CW,CH);
+    cctx.save();
+    clipCircle(cctx);
+
+    const g = cctx.createLinearGradient(0,0,CW,CH);
+    g.addColorStop(0,"rgba(52,211,153,.98)");
+    g.addColorStop(0.55,"rgba(96,165,250,.96)");
+    g.addColorStop(1,"rgba(251,191,36,.96)");
+    cctx.fillStyle = g;
+    cctx.fillRect(0,0,CW,CH);
+
+    // grain dots
+    cctx.globalAlpha = 0.16;
+    cctx.fillStyle = "#fff";
+    const step = Math.max(10, Math.round(14*dpr));
+    for(let y=step;y<CH;y+=step){
+      for(let x=step;x<CW;x+=step){
+        cctx.beginPath();
+        cctx.arc(x + ((y%(step*2)===0)?(4*dpr):0), y, 1.2*dpr, 0, Math.PI*2);
+        cctx.fill();
+      }
+    }
+
+    cctx.restore();
+  }
+
+  /* ===== Pointer mapping (DPR safe) ===== */
+  function getPt(clientX, clientY){
+    const r = coverCanvas.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * dpr,
+      y: (clientY - r.top)  * dpr
+    };
+  }
+
+  /* ===== Scratch stroke (MUCH easier) ===== */
+  function scratchStroke(from, to){
+    const b = brushPx();
+
+    cctx.save();
+    clipCircle(cctx);
+
+    cctx.globalCompositeOperation = "destination-out";
+    cctx.lineCap = "round";
+    cctx.lineJoin = "round";
+    cctx.lineWidth = b * 2;
+
+    cctx.beginPath();
+    cctx.moveTo(from.x, from.y);
+    cctx.lineTo(to.x, to.y);
+    cctx.stroke();
+
+    // add extra dot to make it feel smoother
+    cctx.beginPath();
+    cctx.arc(to.x, to.y, b, 0, Math.PI*2);
+    cctx.fill();
+
+    cctx.restore();
+  }
+
+  function computePct(){
+    // sample in real pixels
+    const step = Math.max(10, Math.round(14*dpr));
+    const img = cctx.getImageData(0,0,CW,CH).data;
+
+    let cleared = 0, total = 0;
+    const cx = CW/2, cy = CH/2;
+    const rr = Math.min(CW,CH)/2;
+    const rr2 = rr*rr;
+
+    for(let y=0;y<CH;y+=step){
+      for(let x=0;x<CW;x+=step){
+        const dx = x - cx, dy = y - cy;
+        if(dx*dx + dy*dy > rr2) continue;
+        total++;
+        const a = img[((y*CW + x) * 4) + 3];
+        if(a === 0) cleared++;
+      }
+    }
+    return total ? Math.round((cleared/total)*100) : 0;
+  }
+
+  function updateMeter(force=false){
+    const now = performance.now();
+    if(!force && now - meterTick < 120) return;
+    meterTick = now;
+
+    pct = computePct();
+    meterBar.style.width = pct + "%";
+    meterPct.textContent = pct + "%";
+
+    if(pct >= THRESH) btnNext.disabled = false;
+  }
+
+  function onStart(clientX, clientY){
+    ensureAudio();
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+    isDown = true;
+    lastPt = getPt(clientX, clientY);
+
+    // scratch a first dot
+    scratchStroke(lastPt, lastPt);
+
+    setVol(0.03);
+    vibrate(6);
+    updateMeter(true);
+  }
+
+  function onMove(clientX, clientY){
+    if(!isDown) return;
+    const pt = getPt(clientX, clientY);
+    scratchStroke(lastPt, pt);
+    lastPt = pt;
+
+    setVol(0.02 + Math.random()*0.03);
+    updateMeter(false);
+  }
+
+  function onEnd(){
+    if(!isDown) return;
+    isDown = false;
+    lastPt = null;
+    stopSound();
+    updateMeter(true);
+  }
+
+  /* bind once */
+  let scratchBound = false;
+  function bindScratch(){
+    if(scratchBound) return;
+    scratchBound = true;
+
+    coverCanvas.addEventListener("pointerdown",(e)=>{
+      e.preventDefault();
+      coverCanvas.setPointerCapture?.(e.pointerId);
+      onStart(e.clientX, e.clientY);
+    }, {passive:false});
+
+    coverCanvas.addEventListener("pointermove",(e)=>{
+      e.preventDefault();
+      onMove(e.clientX, e.clientY);
+    }, {passive:false});
+
+    coverCanvas.addEventListener("pointerup",(e)=>{ e.preventDefault(); onEnd(); }, {passive:false});
+    coverCanvas.addEventListener("pointercancel",(e)=>{ e.preventDefault(); onEnd(); }, {passive:false});
+  }
+
+  function currentTurnInfo(){
+    const idx = state.order[state.turn];
+    const name = state.players[idx];
+    const isOut = state.outIdxs.includes(idx);
+    return { idx, name, isOut };
+  }
+
+  function showScratch(){
+    bindScratch();
+    resizeCanvas();
+
+    const info = currentTurnInfo();
+
+    scratchWho.textContent = `دور: ${info.name}`;
+    tipBubble.textContent = info.isOut
+      ? "🚫 إنت برّه… مش هتشوف الكلمة. ركّز في الأسئلة واستنتج 👀"
+      : "✅ خربش لحد ما تشوف الكلمة… وبعدها اضغط التالي.";
+
+    btnNext.disabled = true;
+    meterBar.style.width = "0%";
+    meterPct.textContent = "0%";
+    pct = 0;
+
+    drawWord(state.secret, info.isOut);
+    drawCover();
+    stopSound();
+
+    showView(vScratch);
+  }
+
+  btnScratchBack.onclick = ()=>{
+    if(confirm("إلغاء الجولة الحالية والرجوع للإعداد؟")){
+      stopSound();
+      showView(vSetup);
+    }
+  };
+
+  btnNext.onclick = ()=>{
+    vibrate(12);
+    state.turn++;
+    if(state.turn < state.order.length) showHandoff();
+    else showDone();
+  };
+
+  // IMPORTANT: on resize redraw BOTH word + cover for perfect alignment
+  addEventListener("resize", ()=>{
+    if(vScratch.classList.contains("show")){
+      const info = currentTurnInfo();
+      resizeCanvas();
+      drawWord(state.secret, info.isOut);
+      drawCover();
+      updateMeter(true);
+    }
+  });
+
+
+  /* ===== Done ===== */
+  const finalWord = $("#finalWord");
+  const finalOut  = $("#finalOut");
+  const btnNewRound = $("#btnNewRound");
+  const btnHome = $("#btnHome");
+
+  function showDone(){
+    finalWord.textContent = state.secret;
+    finalOut.textContent = state.outIdxs.map(i=>state.players[i]).join(" + ") || "—";
+    showView(vDone);
+  }
+
+  btnNewRound.onclick = ()=>{
+    vibrate(16);
+    state.round++;
+    startRound();
+    syncHeader();
+  };
+
+  btnHome.onclick = ()=>{
+    vibrate(12);
+    showView(vSetup);
+  };
+
+  /* keep canvases aligned on resize */
+  addEventListener("resize", ()=>{
+    if(vScratch.classList.contains("show")){
+      resizeCanvas();
+      drawCover();
+    }
+  });
+
+  /* init */
+  renderSetup();
+  syncHeader();
+</script>
+</body>
+</html>

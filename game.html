@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1020" />
+  <meta name="color-scheme" content="dark" />
+  <title>تحدّي العيلة | اللعب</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       GLOBAL THEME (Mobile Game)
+    ========================== */
+    :root{
+      --bg0:#070B14; --bg2:#0D1A36; --txt:#F6FAFF;
+      --muted: rgba(246,250,255,.78);
+      --muted2: rgba(246,250,255,.62);
+
+      --card: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.14);
+      --shadow-1: 0 18px 60px rgba(0,0,0,.55);
+      --shadow-2: 0 12px 26px rgba(0,0,0,.35);
+
+      --r-xl: 28px; --r-lg: 22px; --r-md: 16px;
+
+      --a1:#7C3AED; --a2:#22D3EE; --a3:#FBBF24; --a4:#FB7185;
+      --good:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+      --safe-left: env(safe-area-inset-left);
+      --safe-right: env(safe-area-inset-right);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:"Cairo", system-ui, -apple-system, Segoe UI, Arial; }
+    html,body{ height:100%; }
+    body{
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(900px 650px at 85% 20%, rgba(34,211,238,.20), transparent 55%),
+        radial-gradient(800px 600px at 50% 90%, rgba(251,191,36,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg0), var(--bg2));
+      color: var(--txt);
+      overflow:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+    }
+
+    .app{
+      height: 100vh;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-left)) calc(16px + var(--safe-bot)) calc(12px + var(--safe-right));
+      display:flex;
+      justify-content:center;
+    }
+    .shell{
+      width:min(440px,100%);
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+    }
+
+    /* =========================
+       TOPBAR
+    ========================== */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-2);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; min-width:0;
+    }
+    .mark{
+      width: 40px; height:40px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.90));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 30px rgba(124,58,237,.18);
+      flex:0 0 auto;
+    }
+    .mark span{ font-size: 20px; }
+    .t{ min-width:0; line-height:1.15; }
+    .t b{
+      display:block;
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .t small{
+      display:block;
+      font-size: 11px;
+      color: rgba(255,255,255,.74);
+      font-weight: 800;
+      margin-top: 2px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .topActions{
+      display:flex; gap: 8px; align-items:center;
+    }
+    .iconBtn{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.07);
+      color:#fff;
+      cursor:pointer;
+      display:grid; place-items:center;
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transition: transform .15s ease;
+      position:relative;
+      overflow:hidden;
+      user-select:none;
+    }
+    .iconBtn:active{ transform: scale(.97); }
+
+    /* =========================
+       PROGRESS / PLAYER STRIP
+    ========================== */
+    .strip{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .playerChip{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .pAvatar{
+      width: 44px; height:44px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 10px 18px rgba(0,0,0,.25);
+      font-size: 22px;
+      flex:0 0 auto;
+    }
+    .pInfo{ min-width:0; line-height:1.1; }
+    .pInfo b{
+      display:block;
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 200px;
+    }
+    .pInfo small{
+      display:block;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+      margin-top: 3px;
+    }
+
+    .progressBox{
+      width: 128px;
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+      align-items:flex-end;
+      flex:0 0 auto;
+    }
+    .progressText{
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.78);
+    }
+    .bar{
+      width: 128px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .bar i{
+      display:block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,211,238,.82));
+      transition: width .25s ease;
+    }
+
+    /* =========================
+       MAIN CARD
+    ========================== */
+    .card{
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow-1);
+      backdrop-filter: blur(14px);
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      overflow:hidden;
+      min-height:0;
+    }
+
+    .modePill{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .modePill b{
+      font-size: 13px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .modePill small{
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+    }
+
+    .challengeBox{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+      position:relative;
+      overflow:hidden;
+      min-height: 170px;
+    }
+    .challengeBox::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:
+        radial-gradient(700px 250px at 15% 0%, rgba(124,58,237,.18), transparent 55%),
+        radial-gradient(700px 250px at 85% 30%, rgba(34,211,238,.14), transparent 60%),
+        radial-gradient(900px 300px at 50% 120%, rgba(251,191,36,.14), transparent 60%);
+      pointer-events:none;
+    }
+    .challengeInner{ position:relative; }
+    .label{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .label .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+    }
+
+    .timerPill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+      user-select:none;
+    }
+    .timerPill.warn{ border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.10); }
+    .timerPill.danger{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10); }
+
+    .qTitle{
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.55;
+      margin: 4px 0 4px;
+    }
+    .qHint{
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.70);
+      line-height: 1.7;
+      margin-top: 6px;
+    }
+
+    /* Answers layout */
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn{
+      width: 100%;
+      border: 0;
+      cursor:pointer;
+      border-radius: 20px;
+      padding: 13px 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: rgba(255,255,255,.94);
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 18px rgba(0,0,0,.20);
+      position:relative;
+      overflow:hidden;
+      user-select:none;
+      text-align:right;
+    }
+    .btn:active{ transform: scale(.99); }
+    .btn.good{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.10); }
+    .btn.bad{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10); }
+
+    .btnPrimary{
+      width: 100%;
+      border: 0;
+      cursor:pointer;
+      border-radius: 22px;
+      padding: 14px 12px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #071018;
+      background: linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.88));
+      box-shadow: 0 18px 34px rgba(34,211,238,.12), 0 10px 0 rgba(0,0,0,.22);
+      position:relative;
+      overflow:hidden;
+      user-select:none;
+    }
+    .btnPrimary:active{
+      transform: translateY(3px);
+      box-shadow: 0 14px 26px rgba(34,211,238,.10), 0 6px 0 rgba(0,0,0,.22);
+    }
+    .btnPrimary .sub{
+      display:block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      opacity: .88;
+      color: rgba(7,16,24,.82);
+    }
+
+    .rowActions{
+      display:flex;
+      gap: 10px;
+    }
+    .btnGhost{
+      flex:1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .btnGhost:active{ transform: scale(.985); }
+
+    .ripple{
+      position:absolute;
+      border-radius:50%;
+      transform: scale(0);
+      animation: ripple .55s ease-out;
+      background: rgba(255,255,255,.55);
+      pointer-events:none;
+      opacity: .9;
+    }
+    @keyframes ripple{ to{ transform: scale(4); opacity: 0; } }
+
+    /* =========================
+       SCOREBOARD MODAL
+    ========================== */
+    .overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      z-index: 200;
+      padding: 14px;
+      align-items:flex-end;
+      justify-content:center;
+    }
+    .overlay.show{ display:flex; }
+
+    .sheet{
+      width: min(440px, 100%);
+      border-radius: 26px;
+      background: rgba(11, 18, 36, .92);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 40px 90px rgba(0,0,0,.60);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+      transform: translateY(12px);
+      animation: sheetIn .18s ease forwards;
+    }
+    @keyframes sheetIn{ to{ transform: translateY(0); } }
+
+    .sheetHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sheetHead h3{
+      font-size: 15px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+    .close{
+      width: 42px; height: 42px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:#fff;
+      cursor:pointer;
+    }
+    .sheetBody{
+      padding: 12px;
+      max-height: 58vh;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sheetBody::-webkit-scrollbar{ width:0; height:0; }
+
+    .scoreRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 10px;
+    }
+    .scoreLeft{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width:0;
+    }
+    .scoreLeft .av{
+      width: 42px; height:42px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.14);
+      font-size: 20px;
+      flex:0 0 auto;
+    }
+    .scoreLeft b{
+      font-size: 14px;
+      font-weight: 900;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 210px;
+    }
+    .scorePts{
+      font-weight: 900;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      flex:0 0 auto;
+    }
+
+    /* =========================
+       TOAST
+    ========================== */
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + var(--safe-bot));
+      width: min(420px, calc(100% - 24px));
+      background: rgba(10, 16, 32, .92);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.55);
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 220;
+    }
+    .toast.show{
+      opacity: 1;
+      pointer-events:auto;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast b{ font-size: 13px; font-weight: 900; }
+    .toast span{ font-size: 12px; font-weight: 800; color: rgba(255,255,255,.70); display:block; margin-top:2px; }
+    .toast button{
+      border:0; border-radius: 14px; padding: 10px 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color:#fff; font-weight: 900; cursor:pointer;
+    }
+
+    /* tiny shake feedback */
+    .shake{ animation: shake .28s ease; }
+    @keyframes shake{
+      0%{ transform: translateX(0); }
+      25%{ transform: translateX(-4px); }
+      50%{ transform: translateX(4px); }
+      75%{ transform: translateX(-3px); }
+      100%{ transform: translateX(0); }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="shell">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark"><span id="modeEmoji">🎮</span></div>
+          <div class="t">
+            <b id="modeTitle">الجولة</b>
+            <small id="modeSub">جاهزين؟</small>
+          </div>
+        </div>
+
+        <div class="topActions">
+          <button class="iconBtn" id="scoreBtn" aria-label="النتايج">🏆</button>
+          <button class="iconBtn" id="menuBtn" aria-label="منيو">☰</button>
+        </div>
+      </header>
+
+      <!-- PLAYER STRIP -->
+      <section class="strip" aria-label="Player Strip">
+        <div class="playerChip">
+          <div class="pAvatar" id="playerAvatar">🙂</div>
+          <div class="pInfo">
+            <b id="playerName">لاعب</b>
+            <small id="playerMeta">الدور 1</small>
+          </div>
+        </div>
+
+        <div class="progressBox">
+          <div class="progressText" id="progressText">0 / 0</div>
+          <div class="bar"><i id="progressFill"></i></div>
+        </div>
+      </section>
+
+      <!-- MAIN GAME CARD -->
+      <section class="card">
+
+        <!-- MODE PILL -->
+        <div class="modePill">
+          <b id="challengeTag">✨ تحدّي</b>
+          <small id="pointsHint">+ نقاط</small>
+        </div>
+
+        <!-- CHALLENGE -->
+        <div class="challengeBox">
+          <div class="challengeInner">
+            <div class="label">
+              <div class="tag" id="typeTag">🎯 نوع التحدّي</div>
+              <div class="timerPill" id="timerPill" style="display:none;">⏱️ <span id="timerText">30</span> ث</div>
+            </div>
+
+            <div class="qTitle" id="questionText">...</div>
+            <div class="qHint" id="questionHint">...</div>
+
+            <div class="answers" id="answers"></div>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="rowActions">
+          <button class="btnGhost" id="skipBtn">⏭️ تخطي</button>
+          <button class="btnGhost" id="helpBtn">❓ مساعدة</button>
+        </div>
+
+        <button class="btnPrimary" id="nextBtn" style="display:none;">
+          ▶️ التالي
+          <span class="sub">هينقل للدور اللي بعده</span>
+        </button>
+
+      </section>
+    </section>
+  </main>
+
+  <!-- SCOREBOARD SHEET -->
+  <div class="overlay" id="scoreOverlay" role="dialog" aria-modal="true" aria-label="Scoreboard">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h3>🏆 ترتيب سريع</h3>
+        <button class="close" id="closeScore">✕</button>
+      </div>
+      <div class="sheetBody" id="scoreBody"></div>
+    </div>
+  </div>
+
+  <!-- MENU SHEET -->
+  <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h3>☰ منيو</h3>
+        <button class="close" id="closeMenu">✕</button>
+      </div>
+
+      <div class="sheetBody">
+        <div class="scoreRow">
+          <div class="scoreLeft">
+            <div class="av" style="background:linear-gradient(135deg, rgba(251,191,36,.92), rgba(251,113,133,.82));">🎲</div>
+            <div style="min-width:0;">
+              <b>تحدّي مفاجأة</b>
+              <div style="color:rgba(255,255,255,.70);font-weight:900;font-size:12px;margin-top:2px;">
+                يطلع تحدّي جديد فورًا (من نفس المود)
+              </div>
+            </div>
+          </div>
+          <button class="btnGhost" id="surpriseBtn" style="flex:0 0 auto;">يلا</button>
+        </div>
+
+        <div class="scoreRow">
+          <div class="scoreLeft">
+            <div class="av" style="background:linear-gradient(135deg, rgba(124,58,237,.92), rgba(34,211,238,.82));">🔄</div>
+            <div style="min-width:0;">
+              <b>تغيير نوع الجولة</b>
+              <div style="color:rgba(255,255,255,.70);font-weight:900;font-size:12px;margin-top:2px;">
+                ارجع لاختيار المود
+              </div>
+            </div>
+          </div>
+          <button class="btnGhost" id="changeModeBtn" style="flex:0 0 auto;">رجوع</button>
+        </div>
+
+        <div class="scoreRow">
+          <div class="scoreLeft">
+            <div class="av" style="background:linear-gradient(135deg, rgba(239,68,68,.88), rgba(251,113,133,.82));">🧹</div>
+            <div style="min-width:0;">
+              <b>تصفير الجولة</b>
+              <div style="color:rgba(255,255,255,.70);font-weight:900;font-size:12px;margin-top:2px;">
+                يمسح النقاط الحالية ويبدأ من جديد
+              </div>
+            </div>
+          </div>
+          <button class="btnGhost" id="resetRoundBtn" style="flex:0 0 auto;">تصفير</button>
+        </div>
+
+        <div style="text-align:center;color:rgba(255,255,255,.62);font-weight:900;font-size:12px;margin-top:10px;line-height:1.6;">
+          نصيحة للأطفال: لو التحدّي صعب… دوسوا تخطي 😄
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div>
+      <b id="toastTitle">رسالة</b>
+      <span id="toastText">تفاصيل</span>
+    </div>
+    <button id="toastBtn">تمام</button>
+  </div>
+
+  <!-- Optional audio -->
+  <audio id="sfxClick" preload="auto">
+    <source src="assets/sounds/click.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxGood" preload="auto">
+    <source src="assets/sounds/good.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxBad" preload="auto">
+    <source src="assets/sounds/bad.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /* =========================================================
+       STORAGE KEYS (match your previous pages)
+    ========================================================= */
+    const SETTINGS_KEY   = "familyGameSettings_v1";
+    const PLAYERS_KEY    = "familyPlayers";
+    const SCORES_KEY     = "familyScores";
+    const TURN_KEY       = "familyTurn";
+    const MODE_KEY       = "familyMode";
+    const ROUND_STATE_KEY= "familyRoundState";
+    const ROUND_COUNT_KEY= "familyGameRound";
+    const USED_KEY       = "familyUsedByMode_v1";
+    const TURNCOUNT_KEY  = "familyTurnCountInRound_v1";
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+    const $ = (s) => document.querySelector(s);
+
+    function safeJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+    function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    function escapeHTML(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+      }[m]));
+    }
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function todayISO(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,"0");
+      const day = String(d.getDate()).padStart(2,"0");
+      return `${y}-${m}-${day}`;
+    }
+
+    /* =========================================================
+       SETTINGS: sound + vibrate
+    ========================================================= */
+    const settings = safeJSON(SETTINGS_KEY, { sound:true, vibrate:true });
+
+    function playSfx(id){
+      if(!settings.sound) return;
+      const a = $(id);
+      if(!a) return;
+      try { a.currentTime = 0; a.play(); } catch(e){}
+    }
+    function click(){ playSfx("#sfxClick"); }
+    function good(){ playSfx("#sfxGood"); }
+    function bad(){ playSfx("#sfxBad"); }
+
+    function vibrate(ms=18){
+      if(!settings.vibrate) return;
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    function ripple(e, btn){
+      const rect = btn.getBoundingClientRect();
+      const r = document.createElement("span");
+      r.className = "ripple";
+      const size = Math.max(rect.width, rect.height);
+      r.style.width = r.style.height = size + "px";
+      const x = (e.clientX - rect.left) - size/2;
+      const y = (e.clientY - rect.top) - size/2;
+      r.style.left = x + "px";
+      r.style.top = y + "px";
+      btn.appendChild(r);
+      setTimeout(()=> r.remove(), 650);
+    }
+
+    /* =========================================================
+       TOAST
+    ========================================================= */
+    let toastTimer = null;
+    function toast(title, text){
+      const el = $("#toast");
+      $("#toastTitle").textContent = title;
+      $("#toastText").textContent  = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> el.classList.remove("show"), 2300);
+    }
+    $("#toastBtn").addEventListener("click", ()=> $("#toast").classList.remove("show"));
+
+    /* =========================================================
+       MODE DEFINITIONS
+    ========================================================= */
+    const MODE_INFO = {
+      think:  { title:"فكّر بسرعة", emoji:"🧠", sub:"أسئلة ذكية وسريعة" },
+      laugh:  { title:"نضحك شوية", emoji:"😂", sub:"مواقف وتصويت وضحك" },
+      act:    { title:"مثّل وخمّن", emoji:"🎭", sub:"تمثيل سهل… تخمين أسرع" },
+      family: { title:"تحدّي العيلة", emoji:"👨‍👩‍👧‍👦", sub:"تعاون وتحديات واقعية" },
+    };
+
+    /* =========================================================
+       QUESTION BANKS (Egyptian Arabic / Multi-Age)
+       Types:
+         - tf: true/false
+         - mcq: multiple choice
+         - prompt: do something (self-reported)
+         - act: acting with secret word
+         - vote: pick a player (fun)
+         - coop: everyone gets points (family)
+    ========================================================= */
+
+    // Points rule (default):
+    // tf/mcq: correct +10, wrong +0
+    // prompt/act: success +8, fail +0
+    // vote: chosen player +6
+    // coop: all players +5 (if success)
+    // bonus: random +1..+4 sometimes
+
+    const BANK_THINK = [
+      {id:"t1", type:"tf", q:"القطط بتشوف في الضلمة أحسن من البشر.", a:true, hint:"فكّر…", pts:10},
+      {id:"t2", type:"tf", q:"الصحراء بتبرد جدًا بالليل.", a:true, hint:"حر بالنهار… طب وبالليل؟", pts:10},
+      {id:"t3", type:"tf", q:"السمك بيشرب مية زيّنا.", a:false, hint:"بيعيش فيها!", pts:10},
+      {id:"t4", type:"mcq", q:"لو معاك 3 تفاحات وخدت تفاحة… بقى معاك كام؟", options:["2","3","4"], a:"2", hint:"حساب بسيط 😉", pts:10},
+      {id:"t5", type:"mcq", q:"أيهم أكبر؟", options:["كيلو ريش","كيلو حديد","زي بعض"], a:"زي بعض", hint:"كيلو = كيلو", pts:10},
+      {id:"t6", type:"mcq", q:"إيه اللي بيزيد كل ما تاخد منه؟", options:["العمر","الحفرة","الفلوس"], a:"الحفرة", hint:"لغز مشهور", pts:10},
+      {id:"t7", type:"mcq", q:"لو الساعة 3:00، بعد ساعتين تبقى كام؟", options:["4:00","5:00","6:00"], a:"5:00", hint:"زود 2", pts:10},
+      {id:"t8", type:"tf", q:"الموز بيكبر على شجرة خشب.", a:false, hint:"نبات عشبي كبير", pts:10},
+      {id:"t9", type:"mcq", q:"إيه اللي لازم يتكسر عشان نستخدمه؟", options:["البيضة","الكرسي","الكتاب"], a:"البيضة", hint:"في المطبخ كتير", pts:10},
+      {id:"t10", type:"mcq", q:"أسرعهم مين؟", options:["السلحفاة","الأرنب","الاتنين"], a:"الأرنب", hint:"بديهية 😄", pts:10},
+      {id:"t11", type:"tf", q:"المية بتغلي عند 100 درجة مئوية تقريبًا.", a:true, hint:"معلومة عامة", pts:10},
+      {id:"t12", type:"mcq", q:"لو معاك 10 جنيه واشتريت حاجة بـ 7… فاضل كام؟", options:["2","3","4"], a:"3", hint:"10-7", pts:10},
+      {id:"t13", type:"mcq", q:"إيه اللي ملوش رجلين وبيجري؟", options:["النهر","الكرسي","الكتاب"], a:"النهر", hint:"بيجري مجازًا", pts:10},
+      {id:"t14", type:"tf", q:"الخفاش طائر.", a:false, hint:"هو ثديي!", pts:10},
+      {id:"t15", type:"mcq", q:"إيه اللي بيطلع في الشتاء أكتر؟", options:["العرق","البرد","الرمل"], a:"البرد", hint:"😄", pts:10},
+      {id:"t16", type:"mcq", q:"إيه اللي بيتكتب ومش بيتقري؟", options:["المستقبل","الخطأ","الساعة"], a:"الخطأ", hint:"بيتكتب غلط!", pts:10},
+      {id:"t17", type:"tf", q:"فيه 7 أيام في الأسبوع.", a:true, hint:"سهل", pts:10},
+      {id:"t18", type:"mcq", q:"أقرب حاجة للسماء؟", options:["النجوم","السقف","الطيارة"], a:"السقف", hint:"لغز لطيف", pts:10},
+      {id:"t19", type:"mcq", q:"إيه اللي ليه أسنان ومش بيعض؟", options:["المشط","الكلب","السمكة"], a:"المشط", hint:"في الحمام", pts:10},
+      {id:"t20", type:"tf", q:"الشمس بتطلع من الشرق.", a:true, hint:"سهل", pts:10},
+    ];
+
+    const BANK_LAUGH = [
+      {id:"l1", type:"vote", q:"مين في العيلة أكتر واحد بيضحك على أي حاجة؟", pts:6, hint:"اختاروا اسم!"},
+      {id:"l2", type:"vote", q:"مين أكتر واحد بيقول “ثانية بس”؟", pts:6, hint:"😄"},
+      {id:"l3", type:"prompt", q:"قول نكتة خفيفة (من غير إحراج) في 10 ثواني 😄", pts:8, time:10, hint:"لو مش عارف… قول موقف حصل معاك"},
+      {id:"l4", type:"prompt", q:"اعمل “وش مفاجأة” كده… والكل يقلّدك 😂", pts:8, time:12, hint:"اللي يقلّد أحسن ياخد بونس!"},
+      {id:"l5", type:"vote", q:"مين أكتر واحد صوته عالي لما يفرح؟", pts:6, hint:"تصويت سريع"},
+      {id:"l6", type:"prompt", q:"قلّد شخصية كرتون مشهورة لمدة 8 ثواني 🎙️", pts:8, time:8, hint:"سبونج بوب؟ ميكي؟ حسب اللي تعرفه"},
+      {id:"l7", type:"prompt", q:"قول 3 حاجات بتخليك تضحك بسرعة 😄", pts:8, time:12, hint:"سريع!"},
+      {id:"l8", type:"vote", q:"مين أكتر واحد بيكسب في الألعاب عادة؟", pts:6, hint:"خلّوها بروح حلوة"},
+      {id:"l9", type:"prompt", q:"امشي مشية روبوت 6 ثواني 🤖", pts:8, time:6, hint:"الكل يشجّع"},
+      {id:"l10", type:"prompt", q:"غنّي كلمة واحدة بس… والباقي يخمّن الأغنية 🎵", pts:8, time:10, hint:"كلمة واحدة فقط!"},
+      {id:"l11", type:"vote", q:"مين أكتر واحد بيأكل آخر قطعة؟ 🍕", pts:6, hint:"😂"},
+      {id:"l12", type:"prompt", q:"اتكلم كإنك مذيع أخبار لمدة 7 ثواني 📺", pts:8, time:7, hint:"“وعاجلًا…”"},
+    ];
+
+    const BANK_ACT = [
+      {id:"a1", type:"act", q:"مثّل: (سرّي)", secret:"غسيل سنان", pts:8, time:25, hint:"مثّل من غير كلام"},
+      {id:"a2", type:"act", q:"مثّل: (سرّي)", secret:"بيعمل سيلفي", pts:8, time:25, hint:"حركات بالموبايل"},
+      {id:"a3", type:"act", q:"مثّل: (سرّي)", secret:"بيبص على ماتش", pts:8, time:25, hint:"تشجيع/توتر"},
+      {id:"a4", type:"act", q:"مثّل: (سرّي)", secret:"بيجري وراه كلب", pts:8, time:25, hint:"حذر 😄"},
+      {id:"a5", type:"act", q:"مثّل: (سرّي)", secret:"بيفتح هدية", pts:8, time:20, hint:"فرحة كبيرة"},
+      {id:"a6", type:"act", q:"مثّل: (سرّي)", secret:"بيصحى من النوم متأخر", pts:8, time:20, hint:"توتر + سرعة"},
+      {id:"a7", type:"act", q:"مثّل: (سرّي)", secret:"بيشرب عصير ساقع", pts:8, time:20, hint:"برد 😄"},
+      {id:"a8", type:"act", q:"مثّل: (سرّي)", secret:"بيذاكر", pts:8, time:20, hint:"تفكير + كتابة"},
+      {id:"a9", type:"act", q:"مثّل: (سرّي)", secret:"بيطبخ", pts:8, time:25, hint:"تقليب وتذوق"},
+      {id:"a10", type:"act", q:"مثّل: (سرّي)", secret:"بيحاول يفتح باب مقفول", pts:8, time:25, hint:"محاولات كتير"},
+      {id:"a11", type:"act", q:"مثّل: (سرّي)", secret:"بيشوف حاجة غالية جدًا", pts:8, time:20, hint:"صدمة"},
+      {id:"a12", type:"act", q:"مثّل: (سرّي)", secret:"بيكلم حد مش سامع", pts:8, time:20, hint:"صوت عالي وإشارة"},
+    ];
+
+    const BANK_FAMILY = [
+      {id:"f1", type:"coop", q:"كل واحد يقول حاجة بيحبها في العيلة ❤️", pts:5, time:25, hint:"بهدوء وبساطة"},
+      {id:"f2", type:"coop", q:"اتفقوا على “أكلة مفضلة” للعيلة… في 15 ثانية 🍝", pts:5, time:15, hint:"صوت واحد في الآخر يقولها"},
+      {id:"f3", type:"coop", q:"كل واحد يقول “صفة حلوة” في اللي جنبه 😄", pts:5, time:25, hint:"كلام لطيف"},
+      {id:"f4", type:"coop", q:"خطة سريعة: لو خرجنا فسحة… نروح فين؟ 🧳", pts:5, time:20, hint:"اختيار واحد بس"},
+      {id:"f5", type:"coop", q:"كل واحد يعمل حركة رياضية بسيطة (3 ثواني) 🏃", pts:5, time:20, hint:"حركة سهلة"},
+      {id:"f6", type:"coop", q:"اتفقوا على “كلمة سر” للضحك 😄 (أي كلمة) ", pts:5, time:15, hint:"اكتبها في دماغكم"},
+      {id:"f7", type:"coop", q:"كل واحد يقول حاجة “نفسه يتعلمها”", pts:5, time:25, hint:"حتى لو بسيطة"},
+      {id:"f8", type:"coop", q:"كل العيلة تعمل “تصفيق موحّد” 5 ثواني 👏", pts:5, time:10, hint:"إيقاع واحد"},
+      {id:"f9", type:"coop", q:"مين يقدر يقول 5 كلمات تبدأ بحرف (م)؟ بالتبادل!", pts:5, time:20, hint:"موز… مدرسة…"},
+      {id:"f10", type:"coop", q:"كل واحد يقول “حاجة كويسة حصلتله النهارده”", pts:5, time:25, hint:"حاجة صغيرة تكفي"},
+    ];
+
+    /* =========================================================
+       ENGINE STATE
+    ========================================================= */
+    let players = safeJSON(PLAYERS_KEY, []);
+    let scores  = safeJSON(SCORES_KEY, {});
+    let turnIdx = parseInt(localStorage.getItem(TURN_KEY) || "0", 10);
+    let roundState = safeJSON(ROUND_STATE_KEY, null);
+    let modeObj = safeJSON(MODE_KEY, { mode:"laugh" });
+    let mode = (roundState && roundState.mode) ? roundState.mode : (modeObj.mode || "laugh");
+
+    // per-round turn count (to finish after a full cycle)
+    let turnCount = parseInt(localStorage.getItem(TURNCOUNT_KEY) || "0", 10);
+
+    // timer
+    let timer = null;
+    let timeLeft = 0;
+
+    // current question
+    let current = null;
+    let answered = false;
+
+    const colors = [
+      "linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(251,191,36,.95), rgba(251,113,133,.88))",
+      "linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,211,238,.80))",
+      "linear-gradient(135deg, rgba(59,130,246,.95), rgba(34,211,238,.85))",
+      "linear-gradient(135deg, rgba(236,72,153,.92), rgba(251,191,36,.80))",
+      "linear-gradient(135deg, rgba(168,85,247,.92), rgba(251,113,133,.82))"
+    ];
+
+    function getBank(m){
+      if(m === "think") return BANK_THINK;
+      if(m === "laugh") return BANK_LAUGH;
+      if(m === "act") return BANK_ACT;
+      return BANK_FAMILY;
+    }
+
+    function getUsedMap(){
+      const used = safeJSON(USED_KEY, {});
+      if(!used[mode]) used[mode] = {};
+      // reset daily (optional) — keeps it fresh
+      const today = todayISO();
+      if(used.__day !== today){
+        used.__day = today;
+        used[mode] = {};
+      }
+      return used;
+    }
+
+    function saveUsedMap(used){ saveJSON(USED_KEY, used); }
+
+    function ensureData(){
+      if(!Array.isArray(players) || players.length < 2){
+        toast("لازم لاعبين", "ارجع وضيف 2 لاعبين على الأقل.");
+        setTimeout(()=> window.location.href = "players.html", 700);
+        return false;
+      }
+      if(!roundState || !roundState.mode){
+        toast("اختار مود", "هنرجّعك لاختيار الجولة.");
+        setTimeout(()=> window.location.href = "mode.html", 700);
+        return false;
+      }
+      // init scores if missing
+      players.forEach(p => {
+        if(scores[p.id] == null) scores[p.id] = 0;
+      });
+      saveJSON(SCORES_KEY, scores);
+      return true;
+    }
+
+    function setModeHeader(){
+      const info = MODE_INFO[mode] || MODE_INFO.laugh;
+      $("#modeEmoji").textContent = info.emoji;
+      $("#modeTitle").textContent = info.title;
+      $("#modeSub").textContent   = info.sub;
+    }
+
+    function currentPlayer(){
+      const idx = ((turnIdx % players.length) + players.length) % players.length;
+      return { player: players[idx], idx };
+    }
+
+    function updatePlayerUI(){
+      const { player, idx } = currentPlayer();
+      $("#playerName").textContent = player.name;
+      $("#playerMeta").textContent = `الدور ${idx + 1} من ${players.length}`;
+
+      const av = $("#playerAvatar");
+      av.textContent = player.avatar || "🙂";
+      const c = colors[player.colorIndex ?? (idx % colors.length)];
+      av.style.background = c;
+
+      // progress in this round
+      const totalTurnsThisRound = players.length; // one full cycle
+      const done = clamp(turnCount, 0, totalTurnsThisRound);
+      $("#progressText").textContent = `${done} / ${totalTurnsThisRound}`;
+      $("#progressFill").style.width = `${(done / totalTurnsThisRound) * 100}%`;
+    }
+
+    function renderScoreboard(){
+      // sort by points desc
+      const arr = players.map(p => ({ p, pts: scores[p.id] || 0 }))
+                         .sort((a,b)=> b.pts - a.pts);
+
+      const body = $("#scoreBody");
+      body.innerHTML = "";
+      arr.forEach((row, i) => {
+        const div = document.createElement("div");
+        div.className = "scoreRow";
+        div.innerHTML = `
+          <div class="scoreLeft">
+            <div class="av" style="background:${colors[row.p.colorIndex ?? (i%colors.length)]};">${escapeHTML(row.p.avatar || "🙂")}</div>
+            <b>${escapeHTML(row.p.name)}</b>
+          </div>
+          <div class="scorePts">⭐ ${row.pts}</div>
+        `;
+        body.appendChild(div);
+      });
+    }
+
+    function openOverlay(id){ $(id).classList.add("show"); }
+    function closeOverlay(id){ $(id).classList.remove("show"); }
+
+    /* =========================================================
+       TIMER
+    ========================================================= */
+    function stopTimer(){
+      if(timer){ clearInterval(timer); timer = null; }
+      $("#timerPill").style.display = "none";
+    }
+
+    function startTimer(seconds){
+      stopTimer();
+      timeLeft = seconds;
+      $("#timerText").textContent = String(timeLeft);
+      const pill = $("#timerPill");
+      pill.style.display = "inline-flex";
+      pill.classList.remove("warn","danger");
+
+      timer = setInterval(()=>{
+        timeLeft--;
+        $("#timerText").textContent = String(Math.max(0, timeLeft));
+
+        if(timeLeft <= 10 && timeLeft > 5){
+          pill.classList.add("warn");
+          pill.classList.remove("danger");
+        }
+        if(timeLeft <= 5){
+          pill.classList.add("danger");
+          pill.classList.remove("warn");
+          vibrate(8);
+        }
+
+        if(timeLeft <= 0){
+          stopTimer();
+          // auto-fail for timed questions if not answered
+          if(!answered){
+            toast("⏱️ الوقت خلص", "معلش… جربوا اللي بعده!");
+            lockAndShowNext();
+          }
+        }
+      }, 1000);
+    }
+
+    /* =========================================================
+       QUESTION PICKING
+    ========================================================= */
+    function pickQuestion(){
+      const used = getUsedMap();
+      const bank = getBank(mode);
+
+      // try find unused
+      const unused = bank.filter(x => !used[mode][x.id]);
+      const pool = unused.length ? unused : bank; // if exhausted, allow repeats
+
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      used[mode][q.id] = true;
+      saveUsedMap(used);
+      return q;
+    }
+
+    /* =========================================================
+       RENDER CHALLENGE TYPES
+    ========================================================= */
+    function setChallengeHeader(q){
+      const typeNames = {
+        tf: "✅ صح / ❌ غلط",
+        mcq: "🧠 اختيارات",
+        prompt: "⚡ مهمة سريعة",
+        act: "🎭 تمثيل (سرّي)",
+        vote: "🗳️ تصويت",
+        coop: "🤝 تعاون"
+      };
+
+      $("#typeTag").textContent = typeNames[q.type] || "🎯 تحدّي";
+      $("#challengeTag").textContent = `✨ ${MODE_INFO[mode].title}`;
+      $("#pointsHint").textContent = q.type === "coop" ? `+${q.pts} لكل العيلة` : `+${q.pts || 0} نقاط`;
+
+      // question text / hint
+      $("#questionText").textContent = q.type === "act" ? "خلي اللي عليه الدور يبص لوحده 👀" : q.q;
+      $("#questionHint").textContent = q.hint || "يلا نلعب 😄";
+    }
+
+    function clearAnswers(){
+      $("#answers").innerHTML = "";
+      $("#nextBtn").style.display = "none";
+    }
+
+    function lockAndShowNext(){
+      answered = true;
+      stopTimer();
+      $("#nextBtn").style.display = "block";
+    }
+
+    function awardPoints(playerId, pts){
+      scores[playerId] = (scores[playerId] || 0) + pts;
+      saveJSON(SCORES_KEY, scores);
+    }
+
+    function maybeBonus(playerId){
+      // small random bonus to keep excitement
+      const roll = Math.random();
+      if(roll < 0.18){
+        const b = 1 + Math.floor(Math.random() * 4);
+        awardPoints(playerId, b);
+        toast("🎁 بونس!", `+${b} نقاط زيادة!`);
+      }
+    }
+
+    function renderTF(q){
+      clearAnswers();
+      const answers = $("#answers");
+      const btnTrue = document.createElement("button");
+      btnTrue.className = "btn";
+      btnTrue.textContent = "✅ صح";
+      const btnFalse = document.createElement("button");
+      btnFalse.className = "btn";
+      btnFalse.textContent = "❌ غلط";
+
+      const { player } = currentPlayer();
+
+      function pick(val, btn){
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(15);
+
+        const ok = (val === q.a);
+        if(ok){
+          btn.classList.add("good");
+          good();
+          awardPoints(player.id, q.pts || 10);
+          maybeBonus(player.id);
+          toast("✅ صح!", `+${q.pts || 10} نقاط لـ ${player.name}`);
+        }else{
+          btn.classList.add("bad");
+          bad();
+          toast("❌ غلط", "ولا يهمك… اللي جاي أسهل!");
+        }
+        $("#nextBtn").style.display = "block";
+      }
+
+      btnTrue.addEventListener("click", ()=> pick(true, btnTrue));
+      btnFalse.addEventListener("click", ()=> pick(false, btnFalse));
+
+      answers.appendChild(btnTrue);
+      answers.appendChild(btnFalse);
+
+      startTimer(q.time || 18);
+    }
+
+    function renderMCQ(q){
+      clearAnswers();
+      const answers = $("#answers");
+      const { player } = currentPlayer();
+
+      const opts = shuffle(q.options || []);
+      opts.forEach(opt=>{
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = opt;
+
+        b.addEventListener("click", ()=>{
+          if(answered) return;
+          answered = true;
+          stopTimer();
+          click(); vibrate(15);
+
+          const ok = (opt === q.a);
+          if(ok){
+            b.classList.add("good");
+            good();
+            awardPoints(player.id, q.pts || 10);
+            maybeBonus(player.id);
+            toast("🔥 جامد!", `+${q.pts || 10} نقاط لـ ${player.name}`);
+          }else{
+            b.classList.add("bad");
+            bad();
+            toast("قريبة 😄", "مش مشكلة… كملوا!");
+          }
+
+          // mark correct one subtly
+          Array.from(answers.children).forEach(el=>{
+            if(el.textContent === q.a) el.classList.add("good");
+          });
+
+          $("#nextBtn").style.display = "block";
+        });
+
+        answers.appendChild(b);
+      });
+
+      startTimer(q.time || 22);
+    }
+
+    function renderPrompt(q){
+      clearAnswers();
+      const answers = $("#answers");
+      const { player } = currentPlayer();
+
+      const info = document.createElement("div");
+      info.style.marginTop = "10px";
+      info.style.color = "rgba(255,255,255,.72)";
+      info.style.fontWeight = "900";
+      info.style.fontSize = "12px";
+      info.style.lineHeight = "1.7";
+      info.textContent = "بعد ما يخلص… حد من العيلة يختار: نجح ولا لسه؟";
+
+      const btnOk = document.createElement("button");
+      btnOk.className = "btn good";
+      btnOk.textContent = "✅ نجح";
+
+      const btnNo = document.createElement("button");
+      btnNo.className = "btn";
+      btnNo.textContent = "😅 لسه";
+
+      btnOk.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(18);
+        good();
+        awardPoints(player.id, q.pts || 8);
+        maybeBonus(player.id);
+        toast("👏 شاطر!", `+${q.pts || 8} نقاط لـ ${player.name}`);
+        lockAndShowNext();
+      });
+
+      btnNo.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(12);
+        toast("ولا يهمك", "التحدي اللي بعده هيبقى أحلى!");
+        lockAndShowNext();
+      });
+
+      answers.appendChild(btnOk);
+      answers.appendChild(btnNo);
+      answers.appendChild(info);
+
+      startTimer(q.time || 20);
+    }
+
+    function renderVote(q){
+      clearAnswers();
+      const answers = $("#answers");
+      $("#questionText").textContent = q.q;
+      $("#questionHint").textContent = q.hint || "اختاروا الشخص بسرعة";
+
+      const list = players.slice();
+      list.forEach(p=>{
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.innerHTML = `${escapeHTML(p.avatar || "🙂")}  ${escapeHTML(p.name)}`;
+
+        b.addEventListener("click", ()=>{
+          if(answered) return;
+          answered = true;
+          stopTimer();
+          click(); vibrate(15);
+
+          awardPoints(p.id, q.pts || 6);
+          maybeBonus(p.id);
+          toast("🗳️ تمام!", `+${q.pts || 6} نقاط لـ ${p.name}`);
+          lockAndShowNext();
+        });
+
+        answers.appendChild(b);
+      });
+
+      startTimer(q.time || 16);
+    }
+
+    function renderCoop(q){
+      clearAnswers();
+      $("#questionText").textContent = q.q;
+      $("#questionHint").textContent = q.hint || "اعملوها سوا";
+
+      const answers = $("#answers");
+
+      const ok = document.createElement("button");
+      ok.className = "btn good";
+      ok.textContent = "✅ خلصنا";
+
+      const no = document.createElement("button");
+      no.className = "btn";
+      no.textContent = "😅 ماكملناش";
+
+      ok.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(18);
+        good();
+
+        // everyone gets points
+        players.forEach(p => awardPoints(p.id, q.pts || 5));
+        toast("🤝 برافو!", `+${q.pts || 5} نقاط لكل العيلة`);
+        lockAndShowNext();
+      });
+
+      no.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(12);
+        toast("ولا يهمك", "جربوا اللي بعده!");
+        lockAndShowNext();
+      });
+
+      answers.appendChild(ok);
+      answers.appendChild(no);
+
+      startTimer(q.time || 25);
+    }
+
+    function renderAct(q){
+      clearAnswers();
+      const answers = $("#answers");
+      const { player } = currentPlayer();
+
+      // secret view
+      const secretWrap = document.createElement("div");
+      secretWrap.style.marginTop = "10px";
+      secretWrap.style.padding = "12px";
+      secretWrap.style.borderRadius = "18px";
+      secretWrap.style.background = "rgba(255,255,255,.06)";
+      secretWrap.style.border = "1px solid rgba(255,255,255,.12)";
+      secretWrap.style.color = "rgba(255,255,255,.90)";
+      secretWrap.style.fontWeight = "900";
+      secretWrap.style.lineHeight = "1.7";
+
+      let revealed = false;
+
+      const secretText = document.createElement("div");
+      secretText.style.fontSize = "18px";
+      secretText.style.marginTop = "6px";
+      secretText.style.display = "none";
+      secretText.style.textAlign = "center";
+
+      const btnReveal = document.createElement("button");
+      btnReveal.className = "btn";
+      btnReveal.textContent = "👀 إظهار الكلمة للّاعب";
+
+      const btnHide = document.createElement("button");
+      btnHide.className = "btn";
+      btnHide.textContent = "🙈 إخفاء";
+      btnHide.style.display = "none";
+
+      btnReveal.addEventListener("click", ()=>{
+        click(); vibrate(12);
+        revealed = true;
+        secretText.textContent = `🎭 الكلمة: ${q.secret}`;
+        secretText.style.display = "block";
+        btnReveal.style.display = "none";
+        btnHide.style.display = "block";
+        $("#questionText").textContent = `${player.name} عليه الدور… مثّل من غير كلام!`;
+        $("#questionHint").textContent = "خلي الباقي مايبصّوش على الشاشة 😄";
+      });
+
+      btnHide.addEventListener("click", ()=>{
+        click(); vibrate(10);
+        secretText.style.display = "none";
+        btnHide.style.display = "none";
+        btnReveal.style.display = "block";
+      });
+
+      secretWrap.innerHTML = `<div>👤 اللاعب: <span style="color:rgba(251,191,36,.92)">${escapeHTML(player.name)}</span></div>
+                              <div style="color:rgba(255,255,255,.70);font-size:12px;margin-top:4px;">
+                                اعمل “إظهار” للّاعب بس… وبعدين “إخفاء”
+                              </div>`;
+      secretWrap.appendChild(btnReveal);
+      secretWrap.appendChild(btnHide);
+      secretWrap.appendChild(secretText);
+
+      const doneYes = document.createElement("button");
+      doneYes.className = "btn good";
+      doneYes.textContent = "✅ اتخمّنت";
+
+      const doneNo = document.createElement("button");
+      doneNo.className = "btn";
+      doneNo.textContent = "😅 ما اتخمّنتش";
+
+      doneYes.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(18);
+        good();
+        awardPoints(player.id, q.pts || 8);
+        maybeBonus(player.id);
+        toast("🎭 برافو!", `+${q.pts || 8} نقاط لـ ${player.name}`);
+        lockAndShowNext();
+      });
+
+      doneNo.addEventListener("click", ()=>{
+        if(answered) return;
+        answered = true;
+        stopTimer();
+        click(); vibrate(12);
+        toast("ولا يهمك", "المهم الضحك 😄");
+        lockAndShowNext();
+      });
+
+      answers.appendChild(secretWrap);
+      answers.appendChild(doneYes);
+      answers.appendChild(doneNo);
+
+      startTimer(q.time || 25);
+    }
+
+    function renderChallenge(q){
+      current = q;
+      answered = false;
+
+      setChallengeHeader(q);
+      clearAnswers();
+
+      // show/hide timer pill depending on question type
+      const timedTypes = ["tf","mcq","prompt","act","vote","coop"];
+      if(!timedTypes.includes(q.type)) $("#timerPill").style.display = "none";
+
+      if(q.type === "tf") return renderTF(q);
+      if(q.type === "mcq") return renderMCQ(q);
+      if(q.type === "prompt") return renderPrompt(q);
+      if(q.type === "act") return renderAct(q);
+      if(q.type === "vote") return renderVote(q);
+      if(q.type === "coop") return renderCoop(q);
+
+      // fallback
+      $("#questionText").textContent = q.q || "تحدّي!";
+      $("#questionHint").textContent = q.hint || "";
+      lockAndShowNext();
+    }
+
+    /* =========================================================
+       TURN / ROUND FLOW
+    ========================================================= */
+    function goNextTurn(){
+      stopTimer();
+
+      // increment for this round
+      turnCount++;
+      localStorage.setItem(TURNCOUNT_KEY, String(turnCount));
+
+      // move player index
+      turnIdx = (turnIdx + 1) % players.length;
+      localStorage.setItem(TURN_KEY, String(turnIdx));
+
+      // finish round after a full cycle
+      if(turnCount >= players.length){
+        toast("🏁 الجولة خلصت", "هنروح للنتايج!");
+        setTimeout(()=> {
+          // result.html هنعمله بعدين
+          window.location.href = "result.html";
+        }, 700);
+        return;
+      }
+
+      updatePlayerUI();
+      renderChallenge(pickQuestion());
+    }
+
+    function newChallengeSamePlayer(){
+      stopTimer();
+      renderChallenge(pickQuestion());
+    }
+
+    /* =========================================================
+       BUTTONS / EVENTS
+    ========================================================= */
+    $("#nextBtn").addEventListener("click", (e)=>{
+      ripple(e, $("#nextBtn"));
+      click(); vibrate(18);
+      goNextTurn();
+    });
+
+    $("#skipBtn").addEventListener("click", (e)=>{
+      ripple(e, $("#skipBtn"));
+      click(); vibrate(12);
+      toast("⏭️ تمام", "اتخطّينا… يلا اللي بعده!");
+      lockAndShowNext(); // skip counts as finishing this player's challenge
+    });
+
+    $("#helpBtn").addEventListener("click", (e)=>{
+      ripple(e, $("#helpBtn"));
+      click(); vibrate(10);
+
+      const txt =
+        "❓ مساعدة سريعة:\n\n" +
+        "• لو السؤال صعب: دوس (تخطي).\n" +
+        "• في التمثيل: خلي اللاعب يبص لوحده ويخفي.\n" +
+        "• في التعاون: لو نجحتوا… كل العيلة تاخد نقاط.\n" +
+        "• افتح (🏆) عشان تشوفوا الترتيب.\n";
+      alert(txt);
+    });
+
+    $("#scoreBtn").addEventListener("click", ()=>{
+      click(); vibrate(10);
+      renderScoreboard();
+      openOverlay("#scoreOverlay");
+    });
+    $("#closeScore").addEventListener("click", ()=> { click(); vibrate(8); closeOverlay("#scoreOverlay"); });
+    $("#scoreOverlay").addEventListener("click", (e)=> { if(e.target.id==="scoreOverlay") closeOverlay("#scoreOverlay"); });
+
+    $("#menuBtn").addEventListener("click", ()=>{
+      click(); vibrate(10);
+      openOverlay("#menuOverlay");
+    });
+    $("#closeMenu").addEventListener("click", ()=> { click(); vibrate(8); closeOverlay("#menuOverlay"); });
+    $("#menuOverlay").addEventListener("click", (e)=> { if(e.target.id==="menuOverlay") closeOverlay("#menuOverlay"); });
+
+    $("#surpriseBtn").addEventListener("click", ()=>{
+      click(); vibrate(14);
+      closeOverlay("#menuOverlay");
+      toast("🎲 مفاجأة!", "تحدي جديد… يلا!");
+      newChallengeSamePlayer();
+    });
+
+    $("#changeModeBtn").addEventListener("click", ()=>{
+      click(); vibrate(12);
+      window.location.href = "mode.html";
+    });
+
+    $("#resetRoundBtn").addEventListener("click", ()=>{
+      click(); vibrate(12);
+      const ok = confirm("هتتصفّر نقاط الجولة وتبدأ من أول لاعب. متأكد؟");
+      if(!ok) return;
+
+      // reset scores & turn counters (keep players)
+      players.forEach(p => scores[p.id] = 0);
+      saveJSON(SCORES_KEY, scores);
+
+      turnIdx = 0;
+      localStorage.setItem(TURN_KEY, "0");
+
+      turnCount = 0;
+      localStorage.setItem(TURNCOUNT_KEY, "0");
+
+      toast("🔄 تمام", "بدأنا من جديد!");
+      closeOverlay("#menuOverlay");
+      updatePlayerUI();
+      renderChallenge(pickQuestion());
+    });
+
+    /* =========================================================
+       INIT
+    ========================================================= */
+    function init(){
+      if(!ensureData()) return;
+
+      // mode header
+      setModeHeader();
+
+      // If round is new, reset turnCount (optional logic)
+      const roundN = safeJSON(ROUND_COUNT_KEY, {n:0}).n || 0;
+      // لو أول مرة تفتح بعد اختيار المود في نفس الجولة، غالبًا turnCount = 0
+      // (سيبناها بسيطة)
+
+      updatePlayerUI();
+
+      // set initial challenge
+      renderChallenge(pickQuestion());
+
+      // nice welcome
+      const { player } = currentPlayer();
+      toast("🎮 يلا نلعب!", `${player.name} يبدأ الأول 😄`);
+    }
+
+    init();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(console.error);
+    });
+  }
+</script>
+</body>
+</html>
